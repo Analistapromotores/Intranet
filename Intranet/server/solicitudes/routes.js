@@ -10,7 +10,7 @@ import { limitador } from '../seguridad.js'
 import { MOTIVOS } from '../../shared/salas.js'
 import { CASOS_INCAPACIDAD, MIME_POR_EXTENSION, extensionDe } from '../../shared/incapacidades.js'
 import { enviar, smtpActivo } from './mailer.js'
-import { actualizarCelda, hojaActiva, registrarFila } from './sheets.js'
+import { actualizarCelda, hojaActiva, hojaPrestamosActiva, registrarFila, registrarPrestamo } from './sheets.js'
 
 const FILE = dataPath('solicitudes.json')
 
@@ -50,7 +50,7 @@ const vistaPublica = (s) => ({
   estado: s.estado,
   creada: s.creada,
   actualizada: s.actualizada,
-  correo: s.correo ? { estado: s.correo.estado, to: s.correo.to, fecha: s.correo.fecha, canal: s.correo.canal } : null,
+  correo: s.correo ? { estado: s.correo.estado, fecha: s.correo.fecha, canal: s.correo.canal } : null,
   historial: s.historial.map(({ estado, fecha, comentario }) => ({ estado, fecha, comentario })),
 })
 
@@ -59,7 +59,7 @@ const vistaGestion = (s) => {
   delete datos.firma
   datos.anexos = (datos.anexos || []).map(({ nombre, tamano }) => ({ nombre, tamano }))
   if (!datos.anexos.length) delete datos.anexos
-  return { ...vistaPublica(s), solicitante: solicitanteDe(s), correoSolicitante: correoDe(s), datos, archivo: Boolean(s.archivo), correo: s.correo, historial: s.historial }
+  return { ...vistaPublica(s), solicitante: solicitanteDe(s), correoSolicitante: correoDe(s), datos, archivo: Boolean(s.archivo), correo: s.correo ? { estado: s.correo.estado, fecha: s.correo.fecha, canal: s.correo.canal, detalle: s.correo.detalle } : null, historial: s.historial }
 }
 
 /* ---------- Registro en Google Sheets (reemplaza al correo cuando hay hoja configurada) ---------- */
@@ -116,6 +116,25 @@ async function guardarAnexos(id, anexos) {
   return guardados
 }
 
+/* Préstamo de equipos: se anota en la hoja de respuestas del formulario de activos fijos (una fila por elemento). */
+async function registrarPrestamoEnHoja(sol) {
+  const d = sol.datos
+  const fecha = new Date().toISOString()
+  const items = (d.equipos || []).map((e) => ({ tipo: e.tipo, cantidad: e.cantidad, otro: e.otro }))
+  const lista = items.map((e) => `${e.cantidad} × ${e.tipo === 'Otro' ? `Otro (${e.otro})` : e.tipo}`).join(', ')
+  try {
+    await registrarPrestamo({
+      numero: sol.numero, marca: fecha, fechaSolicitud: fecha.slice(0, 10), correo: d.correo, nombre: d.nombre, cargo: d.cargo, area: d.area,
+      descripcion: `${lista}.${d.observacion ? ` ${d.observacion}` : ''} (Solicitud ${sol.numero} desde la intranet)`,
+      desde: d.fechaRequerida, hasta: d.fechaDevolucion, items,
+    })
+    return { estado: 'enviado', fecha }
+  } catch (e) {
+    console.error('[hoja] préstamo:', e.message)
+    return { estado: 'error', fecha, detalle: e.message }
+  }
+}
+
 /* Genera documento y registro (hoja o correo); guarda el resultado en la solicitud. */
 async function procesar(id) {
   const items = (await readJson(FILE, VACIO)).items
@@ -134,7 +153,13 @@ async function procesar(id) {
 
   /* Ausentismo e incapacidades siempre van por correo al buzón de incapacidades (con anexos); si hay hoja, además se anotan allí. */
   let correo
-  if (tipo.anexos) {
+  if (sol.tipo === 'prestamo_equipos') {
+    /* Va a la hoja de control de activos fijos Y por correo al responsable de activos fijos. */
+    /* Sin cuenta de Google válida no se puede escribir en la hoja: se marca como error (visible en Gestión) en vez de omitirlo. */
+    const hoja = hojaPrestamosActiva ? await registrarPrestamoEnHoja(sol) : { estado: 'error', detalle: 'No hay una cuenta de Google válida configurada (GOOGLE_SERVICE_ACCOUNT_JSON), así que no se pudo llenar la hoja de préstamos.' }
+    const mail = await enviar({ id: sol.numero, to: destinatario(sol.tipo), replyTo: correoDe(sol), attachments, ...componerCorreo(sol, { modo: MAIL.modo }) })
+    correo = { ...mail, estado: hoja?.estado === 'error' ? 'error' : mail.estado, detalle: [hoja?.detalle && `Hoja: ${hoja.detalle}`, mail.detalle].filter(Boolean).join(' · ') || undefined }
+  } else if (tipo.anexos) {
     for (const a of sol.datos.anexos || []) {
       const blob = await readBlob(`solicitudes/anexos/${a.ruta}`)
       if (blob) attachments.push({ filename: a.nombre, content: blob.data, contentType: a.mime })
@@ -148,9 +173,8 @@ async function procesar(id) {
     correo = await enviar({ id: sol.numero, to: destinatario(sol.tipo), replyTo: correoDe(sol), attachments, ...texto })
     if (hojaActiva) await registrarEnHoja(sol).catch(() => {})
   } else {
-    correo = hojaActiva
-      ? await registrarEnHoja(sol)
-      : await enviar({ id: sol.numero, to: destinatario(sol.tipo), replyTo: correoDe(sol), attachments, ...componerCorreo(sol, { modo: MAIL.modo }) })
+    correo = await enviar({ id: sol.numero, to: destinatario(sol.tipo), replyTo: correoDe(sol), attachments, ...componerCorreo(sol, { modo: MAIL.modo }) })
+    if (hojaActiva) await registrarEnHoja(sol).catch(() => {})
   }
 
   return update(FILE, VACIO, (db) => {
@@ -176,7 +200,7 @@ export function solicitudesRouter({ requireAuth }) {
   const r = express.Router()
 
   r.get('/solicitudes/config', (_req, res) => {
-    res.json({ glpiUrl: URL_GLPI, canal: hojaActiva ? 'hoja' : 'correo', modoCorreo: MAIL.modo, destino: { informe_ingreso: destinatario('informe_ingreso'), orden_servicio: destinatario('orden_servicio'), prestamo_equipos: destinatario('prestamo_equipos'), ausentismo: destinatario('ausentismo'), incapacidad: destinatario('incapacidad') }, smtp: smtpActivo })
+    res.json({ glpiUrl: URL_GLPI, canal: 'correo', modoCorreo: MAIL.modo, smtp: smtpActivo })
   })
 
   /* Registrar una solicitud */
@@ -283,7 +307,7 @@ export function solicitudesRouter({ requireAuth }) {
       return s
     })
     if (!sol) return res.status(404).json({ error: 'La solicitud no existe.' })
-    if (hojaActiva) actualizarCelda(PESTANA[sol.tipo], sol.numero, COL_ESTADO, ESTADOS[estado].label).catch((e) => console.warn('[hoja] no se actualizó el estado:', e.message))
+    if (hojaActiva && sol.tipo !== 'prestamo_equipos') actualizarCelda(PESTANA[sol.tipo], sol.numero, COL_ESTADO, ESTADOS[estado].label).catch((e) => console.warn('[hoja] no se actualizó el estado:', e.message))
     res.json(vistaGestion(sol))
   })
 

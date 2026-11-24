@@ -17,15 +17,11 @@ export default function FormWizard({ form, steps, labels, review, correoSolicita
   const envioEnCurso = useRef(false) // evita registrar dos veces la solicitud con un doble clic
   const [errorEnvio, setErrorEnvio] = useState('')
   const [resultado, setResultado] = useState(null)
-  const [destino, setDestino] = useState(null)
   const topRef = useRef(null)
   const tipo = TIPOS[form.tipo]
   const todos = [...steps, { id: 'revision', title: 'Confirmación', campos: [] }]
   const ultimo = paso === todos.length - 1
 
-  useEffect(() => {
-    api.config().then((c) => setDestino({ correo: c.destino[form.tipo], modo: c.modoCorreo, smtp: c.smtp, hoja: c.canal === 'hoja' })).catch(() => {})
-  }, [form.tipo])
 
   const irA = (i) => {
     setPaso(i)
@@ -102,9 +98,7 @@ export default function FormWizard({ form, steps, labels, review, correoSolicita
                       <b>¿Qué pasa al enviar?</b>
                       <p>
                         {tipo.documento ? 'Se genera el formato oficial en Excel, se ' : 'Se '}
-                        {destino?.hoja
-                          ? <>registra la solicitud «{tipo.asunto}» para el equipo de gestión</>
-                          : <>envía un correo con el asunto «{tipo.asunto}» a <b>{destino?.correo || 'gerencia'}</b>{destino?.modo === 'pruebas' && <> (correo de pruebas)</>}</>} y la solicitud queda registrada con un número para su seguimiento.
+                        envía un correo con el asunto «{tipo.asunto}» y la solicitud queda registrada con un número para su seguimiento.
                       </p>
                     </div>
                   </div>
@@ -127,7 +121,7 @@ export default function FormWizard({ form, steps, labels, review, correoSolicita
             <p>Vas a enviar <b>{tipo.nombre}</b>. Después de enviarla no podrás editarla desde la intranet.</p>
             <ul>
               {tipo.documento && <li>Se generará el formato oficial en Excel.</li>}
-              <li>{destino?.hoja ? 'Quedará registrada para el equipo de gestión.' : <>Se enviará un correo a <b>{destino?.correo || 'gerencia'}</b>.</>}</li>
+              <li>Se enviará un correo con tu solicitud.</li>
               <li>Recibirás un número para consultar el estado.</li>
             </ul>
             {errorEnvio && <p className="sv-alert sv-alert--error" role="alert">{errorEnvio}</p>}
@@ -165,7 +159,6 @@ function Exito({ resultado }) {
           <div><dt>Tipo</dt><dd>{tipo.nombre}</dd></div>
           <div><dt>Fecha</dt><dd>{new Date(resultado.creada).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })}</dd></div>
           <div><dt>Estado</dt><dd><StatusBadge estado={resultado.estado} /></dd></div>
-          <div><dt>{correo?.canal === 'hoja' ? 'Registrada en' : 'Correo de destino'}</dt><dd>{correo?.to || '—'}</dd></div>
         </dl>
       </div>
 

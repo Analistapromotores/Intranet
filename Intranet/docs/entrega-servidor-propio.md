@@ -39,7 +39,7 @@ Plantilla completa en [.env.example](../.env.example). Las que importan en produ
 | `SITE_URL` | `https://intranet.gestionyservicios.com.co` |
 | `TRUST_PROXY` | `1` (un solo nginx delante) |
 | `SHEET_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON` | registro de solicitudes en Sheets (sección 4) |
-| `MAIL_MODE` | `produccion` solo si se usa correo (SMTP) |
+| `MAIL_MODE` | `produccion` (valor por defecto); `pruebas` desvía todo el correo a `EMAIL_PRUEBAS` |
 
 Los usuarios iniciales se crean al arrancar únicamente si no existen. Si ya existen, cambiar la variable no cambia la clave:
 se hace desde *Administración → Accesos y roles*.
@@ -64,29 +64,42 @@ server {
 
 Sin `X-Forwarded-For` todos los visitantes compartirían una IP y los límites de uso bloquearían a la oficina entera.
 
-## 4. Dónde llegan las solicitudes
+## 4. Correo y hojas de Google
 
-Gmail con cuenta de servicio **no funciona**: Google responde `unauthorized_client` porque el dominio no activó la
-delegación. Hay dos opciones; si no se configura ninguna, las solicitudes se guardan pero **no avisan a nadie**.
+El correo sale por **Gmail con una cuenta de servicio** (recomendado) o por **SMTP**:
 
-**Opción A: Google Sheets** (implementada y probada contra una simulación de la API)
-1. Crear una hoja de Google, por ejemplo «Intranet – Solicitudes».
-2. Compartirla como **Editor** con el `client_email` de la cuenta de servicio.
-3. Poner `SHEET_ID` (lo que va entre `/d/` y `/edit`) y `GOOGLE_SERVICE_ACCOUNT_JSON` (el JSON completo) en el entorno.
-4. El servidor debe poder salir a `oauth2.googleapis.com` y `sheets.googleapis.com` por el puerto 443.
-5. Las pestañas se crean solas. Las solicitudes y el resumen diario de TI se anotan ahí; el Excel de cada formato se
-   descarga desde *Gestión de solicitudes*.
+- **Gmail:** `GMAIL_SERVICE_ACCOUNT_JSON` (o `GOOGLE_SERVICE_ACCOUNT_JSON`) con el JSON completo de la cuenta **en una sola línea**
+  (`python3 -c "import json;print(json.dumps(json.load(open('clave.json'))))"`) y `GMAIL_SENDER` con el buzón del dominio que envía
+  (por ejemplo `sistemas@gestionyservicios.com.co`). El administrador de Workspace debe autorizar la cuenta en
+  Admin → Seguridad → Controles de API → Delegación en todo el dominio, con el ámbito `https://www.googleapis.com/auth/gmail.send`.
+- **SMTP:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM`.
+- Sin ninguno de los dos, el correo no sale: queda guardado como `.eml` en el sistema y la solicitud se registra igual.
 
-**Opción B: correo SMTP interno.** Definir `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`,
-`EMAIL_PRODUCCION`, `EMAIL_PRESTAMOS`, `EMAIL_TI` y `MAIL_MODE=produccion`. Si `SHEET_ID` está definido, la hoja tiene
-prioridad y no se envía correo.
+Las hojas de Google (`SHEET_ID` para el registro de solicitudes y el libro de préstamos) las escribe la cuenta de `GOOGLE_SERVICE_ACCOUNT_JSON`
+(o, si falta, la de `GMAIL_SERVICE_ACCOUNT_JSON`), que debe tener cada hoja compartida como Editor.
 
-**Ausentismo e incapacidades.** Estos dos formularios siempre envían un correo al buzón de Talento Humano
-(`incapacidadesgys@gestionyservicios.com.co`, o el de `EMAIL_INCAPACIDADES`) con el Excel del formato (ausentismo) y los
-archivos anexos, aunque `SHEET_ID` esté definido (la hoja solo se usa para anotar además la solicitud). Hasta que se configure Gmail
-o SMTP, el correo no sale: queda guardado como `.eml` en el sistema y la solicitud se registra igual con su número.
-Las pestañas nuevas de la hoja son «Ausentismo» e «Incapacidades». Los anexos (hasta 5 archivos de 5 MB, PDF, imagen, Word o Excel)
-se guardan con la solicitud y se descargan desde Gestión de solicitudes. nginx debe permitir cuerpos de al menos 22 MB.
+### A quién llega cada envío
+
+Todo sale por correo (Gmail o SMTP). Si hay `SHEET_ID`, además se anota en la hoja.
+
+| Envío | Correo a | Además |
+| --- | --- | --- |
+| Orden de Servicio e Informe de Ingreso (búsqueda de personal) | `EMAIL_PERSONAL` (por defecto `director@gestionyservicios.com.co`) | Hoja `SHEET_ID` |
+| Ausentismo laboral e incapacidades y licencias | `EMAIL_INCAPACIDADES` (por defecto `director@gestionyservicios.com.co`), con el Excel y los anexos | Hoja `SHEET_ID` |
+| Préstamo de equipos | `EMAIL_PRESTAMOS` (por defecto `activosfijos@gestionyservicios.com.co`) | **Siempre** una fila por elemento en la hoja de respuestas del formulario FT-GCO-02 (`SHEET_ID_PRESTAMOS`, `SHEET_GID_PRESTAMOS`) |
+| Resumen diario de TI (soporte) | `EMAIL_TI` (por defecto `sistemas@gestionyservicios.com.co`) | Pestaña «Alertas TI» |
+| Reserva de salas | Nadie: se ve en el calendario | — |
+
+`MAIL_MODE` es `produccion` por defecto: los correos van a los destinatarios reales. Solo con `MAIL_MODE=pruebas` todo se desvía a `EMAIL_PRUEBAS`.
+
+**Cuentas de Google.** Las hojas (`SHEET_ID`, libro de préstamos) y el correo pueden usar la misma cuenta de servicio
+(`GOOGLE_SERVICE_ACCOUNT_JSON`) o cuentas distintas (`GOOGLE_SERVICE_ACCOUNT_JSON` para hojas y `GMAIL_SERVICE_ACCOUNT_JSON` para correo).
+Cualquiera que escriba en una hoja debe tener esa hoja compartida como **Editor**: si el servidor usa `notificaciones@promotores-505913.iam.gserviceaccount.com`,
+hay que compartir con ella tanto la hoja de préstamos como la de solicitudes; si no, el préstamo no llena la hoja (solo sale el correo).
+La delegación en todo el dominio (`gmail.send`) debe estar autorizada para la cuenta que envía los correos.
+
+**Anexos.** Ausentismo e incapacidades aceptan hasta 5 archivos (PDF, imagen, Word o Excel) y hasta 5 enlaces; no hay límite por archivo,
+solo un total de 18 MB por envío (el máximo de un correo de Gmail). nginx debe permitir cuerpos de al menos 30 MB (`client_max_body_size 30m`).
 
 ## 5. Lista de comprobación tras subir
 

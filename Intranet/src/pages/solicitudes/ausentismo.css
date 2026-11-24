@@ -62,7 +62,7 @@
   .au-motivos, .au-grid4 { grid-template-columns: 1fr; }
 }
 
-/* Impresión: solo la hoja del formato, dos copias en una página carta. */
+/* Impresión: solo la hoja del formato. */
 @media print {
   @page { size: letter portrait; margin: 8mm; }
   body.au-printing > *:not(.au-portal) { display: none !important; }

@@ -144,7 +144,7 @@ function ImportarDialog({ onClose, onHecho }) {
   )
 }
 
-function AjustesDialog({ config, destino, onClose, onGuardado }) {
+function AjustesDialog({ config, onClose, onGuardado }) {
   const [f, setF] = useState({ diasAviso: config.diasAviso, diasInactivo: config.diasInactivo, diasRecarga: config.diasRecarga, correoAuto: config.correoAuto })
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -174,7 +174,7 @@ function AjustesDialog({ config, destino, onClose, onGuardado }) {
         <label className="ui-switch">
           <input type="checkbox" checked={f.correoAuto} onChange={(e) => setF((x) => ({ ...x, correoAuto: e.target.checked }))} />
           <i aria-hidden="true" />
-          <span>Resumen diario por correo<small>Se envía a {destino} cada día a partir de las 8:00 a. m. si hay alertas.</small></span>
+          <span>Resumen diario por correo<small>Se envía cada día a partir de las 8:00 a. m. si hay alertas.</small></span>
         </label>
         {error && <p className="ui-alert" role="alert">{error}</p>}
         <div className="ui-dialog__foot">
@@ -385,7 +385,7 @@ export default function TiPage({ hash }) {
       const r = await request('/ti/alertas/enviar', { method: 'POST', body: {} })
       if (r.estado === 'sin_alertas') avisar('No hay alertas pendientes: no se envió nada.')
       else if (r.estado === 'error') avisar(`No se pudo enviar: ${r.detalle}`, true)
-      else avisar(r.estado === 'simulado' ? 'Resumen preparado (SMTP sin configurar: quedó guardado en la bandeja local).' : `Resumen enviado a ${r.to}.`)
+      else avisar(r.estado === 'simulado' ? 'Resumen preparado (SMTP sin configurar: quedó guardado en la bandeja local).' : 'Resumen enviado.')
       cargar()
     } catch (e) { avisar(e.message, true) } finally { setEnviando(false) }
   }
@@ -440,7 +440,7 @@ export default function TiPage({ hash }) {
         <p className="ti-soon">Este panel crecerá: aquí se sumarán nuevas alertas y notificaciones automáticas de otros módulos.</p>
       </main>
 
-      {ajustes && r && <AjustesDialog config={r.config} destino={r.destino} onClose={() => setAjustes(false)} onGuardado={() => { setAjustes(false); avisar('Reglas actualizadas.'); cargar() }} />}
+      {ajustes && r && <AjustesDialog config={r.config} onClose={() => setAjustes(false)} onGuardado={() => { setAjustes(false); avisar('Reglas actualizadas.'); cargar() }} />}
     </div>
   )
 }

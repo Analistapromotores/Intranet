@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de procesos · Gestión y Servicios</title>
+<link rel="icon" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; font-family: 'Montserrat', Arial, sans-serif; }
+  #animation_container { margin: 0 auto; }
+</style>
+<script src="createjs.min.js"></script>
+<script src="mapa.js"></script>
+<script src="iniciar.js"></script>
+</head>
+<body>
+  <div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:960px; height:640px">
+    <canvas id="canvas" width="960" height="640" style="position: absolute; display: block; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+    <div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:960px; height:640px; position: absolute; left: 0px; top: 0px; display: block;"></div>
+  </div>
+</body>
+</html>

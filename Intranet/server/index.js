@@ -12,7 +12,7 @@ import { salasRouter } from './salas/routes.js'
 import { noticiasRouter } from './noticias/routes.js'
 import { tiRouter, programarResumenDiario } from './ti/routes.js'
 import { canalCorreo } from './solicitudes/mailer.js'
-import { correoCuentaHoja, hojaActiva } from './solicitudes/sheets.js'
+import { correoCuentaHoja, hojaActiva, hojaPrestamosActiva } from './solicitudes/sheets.js'
 import { cabeceras, errorGlobal, firmaDeImagen, forzarHttps, limitador, mismoOrigen } from './seguridad.js'
 
 const PEOPLE_FILE = path.join(DATA_DIR, 'people.json')
@@ -195,8 +195,8 @@ app.use(compression())
 /* Tamaño máximo del cuerpo según el tipo de ruta: solo donde llegan imágenes se admiten cuerpos grandes. */
 app.use(['/api/admin/noticias', '/api/admin/people', '/api/admin/import'], express.json({ limit: '25mb' }))
 app.use('/api/ti', express.json({ limit: '5mb' }))
-/* Ausentismo e incapacidades llevan archivos anexos en base64: hasta 15 MB de archivos (≈ 20 MB de texto). */
-app.use(['/api/solicitudes/ausentismo', '/api/solicitudes/incapacidad'], express.json({ limit: '22mb' }))
+/* Ausentismo e incapacidades llevan archivos anexos en base64: hasta 18 MB de archivos (≈ 24 MB de texto). */
+app.use(['/api/solicitudes/ausentismo', '/api/solicitudes/incapacidad'], express.json({ limit: '28mb' }))
 app.use(['/api/solicitudes', '/api/documentos'], express.json({ limit: '2mb' }))
 app.use(express.json({ limit: '1mb' }))
 app.use('/api', mismoOrigen)
@@ -585,6 +585,7 @@ if (PROD) {
   if (!process.env.SESSION_SECRET) console.warn('[config] Falta SESSION_SECRET: las sesiones se cierran en cada reinicio y no funcionan con varias instancias.')
   if (!usaPostgres) console.warn('[config] Falta DATABASE_URL: los datos se guardan en archivos y se pierden en cada despliegue si no hay volumen.')
   if (MAIL.modo !== 'produccion') console.warn(`[config] MAIL_MODE=${MAIL.modo}: todos los correos van a ${MAIL.pruebas}. Define MAIL_MODE=produccion para enviar a los destinatarios reales.`)
+  if (!hojaPrestamosActiva) console.warn('[config] Sin cuenta de Google válida (GOOGLE_SERVICE_ACCOUNT_JSON): los préstamos de equipos NO se anotarán en la hoja.')
   if (hojaActiva) console.log(`[hoja] Las solicitudes se registran en Google Sheets (hoja compartida con ${correoCuentaHoja}).`)
   else if (!canalCorreo || canalCorreo === 'simulado') console.warn('[config] Sin SHEET_ID, Gmail ni SMTP configurado: las solicitudes NO se envían, solo se guardan en la bandeja del sistema.')
 }

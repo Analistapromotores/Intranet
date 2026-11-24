@@ -13,7 +13,7 @@ const CSP = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob:",
   "connect-src 'self'",
-  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.instagram.com https://www.facebook.com https://www.linkedin.com https://www.tiktok.com https://drive.google.com https://docs.google.com",
+  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.instagram.com https://www.facebook.com https://www.linkedin.com https://www.tiktok.com https://drive.google.com https://docs.google.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

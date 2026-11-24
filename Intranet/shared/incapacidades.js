@@ -43,8 +43,8 @@ export function plantillaIncapacidad(casoId, { nombre = '', identificacion = '' 
 
 /* Anexos: archivos que se envían en el correo (y se guardan con la solicitud). */
 export const MAX_ANEXOS = 5
-export const MAX_ANEXO_BYTES = 5 * 1024 * 1024
-export const MAX_ANEXOS_TOTAL = 15 * 1024 * 1024
+/* Sin tope por archivo; el total se limita a lo que cabe en un correo de Gmail (25 MB con la codificación del adjunto ≈ 18 MB de archivos). */
+export const MAX_ANEXOS_TOTAL = 18 * 1024 * 1024
 export const MAX_ENLACES = 5
 export const EXTENSIONES_ANEXO = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx']
 export const MIME_POR_EXTENSION = {
@@ -68,10 +68,9 @@ export function validarAnexos(d, e) {
     const bytes = a && typeof a.datos === 'string' ? bytesDeBase64(a.datos) : Number(a?.tamano) || 0
     total += bytes
     if (!nombre || !EXTENSIONES_ANEXO.includes(extensionDe(nombre))) { e.anexos = `«${nombre || 'archivo'}»: usa PDF, imagen (JPG, PNG, WebP), Word o Excel.`; break }
-    if (bytes > MAX_ANEXO_BYTES) { e.anexos = `«${nombre}» supera ${formatoTamano(MAX_ANEXO_BYTES)}.`; break }
     if (bytes < 1) { e.anexos = `«${nombre}» está vacío.`; break }
   }
-  if (!e.anexos && total > MAX_ANEXOS_TOTAL) e.anexos = `Los archivos suman más de ${formatoTamano(MAX_ANEXOS_TOTAL)}.`
+  if (!e.anexos && total > MAX_ANEXOS_TOTAL) e.anexos = `Los archivos suman más de ${formatoTamano(MAX_ANEXOS_TOTAL)} (el máximo de un correo).`
   const enlaces = Array.isArray(d.enlaces) ? d.enlaces : []
   if (enlaces.length > MAX_ENLACES) e.enlaces = `Máximo ${MAX_ENLACES} enlaces.`
   else if (enlaces.some((u) => typeof u !== 'string' || !ENLACE.test(u.trim()))) e.enlaces = 'Cada enlace debe empezar por http:// o https://.'

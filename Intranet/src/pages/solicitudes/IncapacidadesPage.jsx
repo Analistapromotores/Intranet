@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CASOS_INCAPACIDAD, CORREO_INCAPACIDADES, plantillaIncapacidad } from '../../../shared/incapacidades.js'
+import { CASOS_INCAPACIDAD, plantillaIncapacidad } from '../../../shared/incapacidades.js'
 import { ApiError, api } from './api.js'
 import { recordarSolicitud, useSolicitudForm } from './form.js'
 import { AnexosEditor, Enviado } from './anexos.jsx'
@@ -73,7 +73,7 @@ export default function IncapacidadesPage() {
       />
       <div className="sv-wrap sv-page">
         {resultado ? (
-          <Enviado resultado={resultado} destino={CORREO_INCAPACIDADES} />
+          <Enviado resultado={resultado} />
         ) : (
           <form className="in-form" onSubmit={enviar} noValidate>
             <Section number="1" title="¿Qué vas a enviar?" description="Al elegir el tipo se prepara el correo con el asunto y los documentos que necesitas.">
@@ -105,7 +105,7 @@ export default function IncapacidadesPage() {
                   <div className="in-mail">
                     <div className="in-mail__bar">Mensaje nuevo</div>
                     <div className="in-mail__body">
-                      <div className="in-mail__row"><span>Para</span><b>{CORREO_INCAPACIDADES}</b></div>
+                      <div className="in-mail__row"><span>Para</span><b>Talento Humano</b></div>
                       <div className="in-mail__row"><span>De</span><span>{datos.correo || 'tu correo electrónico'}</span></div>
                       <Field form={form} path="asunto" label="Asunto" required>
                         {(a) => (

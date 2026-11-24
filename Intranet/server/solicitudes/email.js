@@ -72,7 +72,7 @@ export function resumen(sol) {
     ['Documento', d.documento],
     ['Celular', d.celular],
     ['Área', d.area],
-    ['Equipos', d.equipos.map((e) => `${e.cantidad} × ${e.tipo === 'Otro' ? e.otro : e.tipo}`).join(', ')],
+    ['Equipos', d.equipos.map((e) => `${e.cantidad} × ${e.tipo === 'Otro' ? e.otro : e.tipo}`).join('\n')],
     ['Fecha en que se requiere', formatoFecha(d.fechaRequerida)],
     ['Fecha de devolución', formatoFecha(d.fechaDevolucion)],
     ['Observación', d.observacion || '—'],
@@ -85,7 +85,7 @@ export function componerCorreo(sol, { modo }) {
   /* Incapacidades: asunto y mensaje los escribe la persona. Ausentismo: asunto automático con el nombre y la fecha. */
   const mensaje = sol.tipo === 'incapacidad' ? sol.datos.cuerpo
     : sol.tipo === 'ausentismo' ? `Se envía el formato de ausentismo laboral (FT-OP-76) con los anexos correspondientes.\n\n${sol.datos.observaciones || ''}`.trim()
-      : sol.datos.mensajeCorreo || `Se registró una nueva solicitud de préstamo de equipos en la intranet.`
+      : sol.datos.mensajeCorreo || `Se registró una nueva solicitud de préstamo de activos fijos en la intranet. También quedó anotada en la hoja de control de requerimientos (FT-GCO-02).`
   const prefijo = modo === 'produccion' ? '' : '[PRUEBA] '
   const asunto = sol.tipo === 'incapacidad' ? sol.datos.asunto
     : sol.tipo === 'ausentismo' ? `Ausentismo laboral – ${sol.datos.colaboradores?.[0]?.nombre || sol.datos.solicitanteNombre} – ${formatoFecha(sol.datos.fechaInicio)}`
@@ -110,7 +110,7 @@ export function componerCorreo(sol, { modo }) {
       <div style="font-size:20px;font-weight:700;margin-top:4px">${esc(tipo.asunto)}</div>
       <div style="font-size:13px;margin-top:4px;opacity:.85">Solicitud No. ${esc(sol.numero)}</div>
     </td></tr>
-    ${modo === 'produccion' ? '' : '<tr><td style="background:#fff7e6;color:#8a5200;padding:10px 26px;font-size:13px">Correo de prueba: en producción lo recibirá gerencia.</td></tr>'}
+    ${modo === 'produccion' ? '' : '<tr><td style="background:#fff7e6;color:#8a5200;padding:10px 26px;font-size:13px">Correo de prueba: en producción lo recibirá el área responsable.</td></tr>'}
     <tr><td style="padding:24px 26px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(mensaje)}</td></tr>
     <tr><td style="padding:0 26px 24px">
       <table role="presentation" width="100%" style="border-collapse:collapse;font-size:14px">

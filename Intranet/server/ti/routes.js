@@ -180,7 +180,7 @@ function componerResumen(c) {
   return { text: t.join('\n'), html: h.join('') }
 }
 
-const destinoTi = () => (MAIL.modo === 'produccion' ? process.env.EMAIL_TI || MAIL.produccion : MAIL.pruebas)
+const destinoTi = () => (MAIL.modo === 'produccion' ? MAIL.ti : MAIL.pruebas)
 
 async function anotarEnHoja(c, cuerpo) {
   const fecha = new Date().toISOString()
@@ -201,8 +201,9 @@ export async function enviarResumen({ forzar = false } = {}) {
   if (!c.vencidas.length && !c.porVencer.length && !c.inactivos.length) return { estado: 'sin_alertas' }
   if (!forzar && (!c.config.correoAuto || c.config.ultimoResumen === c.hoy)) return { estado: 'omitido' }
   const cuerpo = componerResumen(c)
-  /* Con hoja de Google configurada, el resumen se anota en la pestaña «Alertas TI» en vez de enviarse por correo. */
-  const r = hojaActiva ? await anotarEnHoja(c, cuerpo) : await enviar({
+  /* El resumen sale por correo a soporte (sistemas) y, si hay hoja de Google, además se anota en la pestaña «Alertas TI». */
+  if (hojaActiva) anotarEnHoja(c, cuerpo).catch(() => {})
+  const r = await enviar({
     to: destinoTi(),
     subject: `Alertas de TI · ${c.vencidas.length + c.porVencer.length} línea(s) y ${c.inactivos.length} correo(s)`,
     text: `Resumen de alertas de TI (${c.hoy}):\n\n${cuerpo.text}\n`,

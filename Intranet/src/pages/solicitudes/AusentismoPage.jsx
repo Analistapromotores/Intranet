@@ -2,7 +2,6 @@ import { cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useSta
 import { createPortal } from 'react-dom'
 import { MAX_COLABORADORES, MOTIVOS, validarAusentismo } from '../../../shared/salas.js'
 import { hoyISO, validar } from '../../../shared/solicitudes.js'
-import { CORREO_INCAPACIDADES } from '../../../shared/incapacidades.js'
 import { ApiError, api } from './api.js'
 import { recordarSolicitud } from './form.js'
 import { AnexosEditor, Enviado } from './anexos.jsx'
@@ -106,7 +105,7 @@ export default function AusentismoPage() {
       />
 
       {resultado ? (
-        <div className="sv-wrap sv-page"><Enviado resultado={resultado} destino={CORREO_INCAPACIDADES} /></div>
+        <div className="sv-wrap sv-page"><Enviado resultado={resultado} /></div>
       ) : (
       <div className="sv-wrap sv-page au-layout">
         <div className="au-form">
@@ -239,7 +238,7 @@ export default function AusentismoPage() {
             <button type="button" className="sv-btn sv-btn--ghost" onClick={descargar} disabled={busy}><IconDownload width={18} height={18} /> {busy ? 'Generando…' : 'Descargar Excel'}</button>
             <button type="button" className="sv-btn" onClick={enviar} disabled={enviando}>{enviando ? <><span className="sv-spinner" aria-hidden="true" /> Enviando…</> : <><IconSend width={18} height={18} /> Enviar a Talento Humano</>}</button>
           </div>
-          <p className="sv-hint">Se envía a {CORREO_INCAPACIDADES} con el formato FT-OP-76 en Excel y tus anexos.</p>
+          <p className="sv-hint">Se envía a Talento Humano con el formato FT-OP-76 en Excel y tus anexos.</p>
         </div>
       </div>
       )}
@@ -266,7 +265,7 @@ function Campo({ label, error, optional, full, children }) {
   )
 }
 
-/* Réplica del formato FT-OP-76 para ver, imprimir o guardar como PDF (dos copias por hoja, como el original). */
+/* Réplica del formato FT-OP-76 para ver, imprimir o guardar como PDF (una sola copia). */
 function Formato({ d }) {
   const filas = Array.from({ length: MAX_COLABORADORES }, (_, i) => d.colaboradores[i] || null)
   const X = (k) => (d.motivo === k ? 'X' : '')
@@ -345,8 +344,6 @@ function Vista({ d, onClose, onDescargar, busy }) {
       </header>
       <p className="au-preview__hint">Para obtener el PDF, en la ventana de impresión elige <b>Guardar como PDF</b> como destino.</p>
       <div className="au-sheet" id="au-sheet">
-        <Formato d={d} />
-        <div className="au-sheet__cut" aria-hidden="true" />
         <Formato d={d} />
       </div>
     </dialog>

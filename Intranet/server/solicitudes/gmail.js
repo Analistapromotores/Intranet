@@ -2,7 +2,7 @@
    Va por HTTPS (443), así que funciona aunque el hosting bloquee los puertos SMTP, y no necesita librerías extra.
 
    Configuración (variables de entorno, solo en el servidor):
-   - GOOGLE_SERVICE_ACCOUNT_JSON  el JSON de la cuenta de servicio (texto completo).
+   - GMAIL_SERVICE_ACCOUNT_JSON    el JSON de la cuenta de servicio de correo (si falta, se usa GOOGLE_SERVICE_ACCOUNT_JSON).
    - GMAIL_SENDER                 buzón de Workspace en cuyo nombre se envía (debe estar autorizado en la delegación). */
 import crypto from 'node:crypto'
 
@@ -14,7 +14,8 @@ const b64u = (v) => Buffer.from(v).toString('base64url')
 
 /* Lee la cuenta de servicio una sola vez; nunca se registra en logs ni se devuelve por la API. */
 function leerCuenta() {
-  const bruto = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
+  /* GMAIL_SERVICE_ACCOUNT_JSON permite usar para el correo una cuenta distinta a la de Google Sheets (GOOGLE_SERVICE_ACCOUNT_JSON). */
+  const bruto = process.env.GMAIL_SERVICE_ACCOUNT_JSON || process.env.GOOGLE_SERVICE_ACCOUNT_JSON
   if (!bruto) return null
   try {
     const c = JSON.parse(bruto.trim().startsWith('{') ? bruto : Buffer.from(bruto, 'base64').toString('utf8'))
@@ -26,7 +27,7 @@ function leerCuenta() {
 }
 
 const cuenta = leerCuenta()
-export const gmailRemitente = process.env.GMAIL_SENDER || ''
+export const gmailRemitente = process.env.GMAIL_SENDER || process.env.EMAIL_SENDER || ''
 export const gmailActivo = Boolean(cuenta && gmailRemitente)
 
 let token = { valor: '', vence: 0 }

@@ -6,16 +6,20 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'))
 export const PROD = process.env.NODE_ENV === 'production'
 
-/* Correo. Mientras MAIL_MODE no sea exactamente "produccion", todo se envía a EMAIL_PRUEBAS. */
-const modo = String(process.env.MAIL_MODE || 'pruebas').trim().toLowerCase()
+/* Correo. Por defecto se envía a los destinatarios reales; solo con MAIL_MODE=pruebas todo va a EMAIL_PRUEBAS. */
+const modo = String(process.env.MAIL_MODE || 'produccion').trim().toLowerCase()
 export const MAIL = {
-  modo: modo === 'produccion' ? 'produccion' : 'pruebas',
+  modo: modo === 'pruebas' ? 'pruebas' : 'produccion',
   pruebas: process.env.EMAIL_PRUEBAS || 'analistapromotores@gestionyservicios.com.co',
   produccion: process.env.EMAIL_PRODUCCION || 'gerenciaadmin@gestionyservicios.com.co',
-  /* Préstamos de equipos: en producción los recibe TI. */
-  prestamos: process.env.EMAIL_PRESTAMOS || process.env.EMAIL_PRODUCCION || 'gerenciaadmin@gestionyservicios.com.co',
-  /* Incapacidades, licencias y ausentismo: en producción los recibe Talento Humano. */
-  incapacidades: process.env.EMAIL_INCAPACIDADES || 'incapacidadesgys@gestionyservicios.com.co',
+  /* Búsqueda de personal (orden de servicio e informe de ingreso): la dirección. */
+  personal: process.env.EMAIL_PERSONAL || 'director@gestionyservicios.com.co',
+  /* Préstamos de equipos. */
+  prestamos: process.env.EMAIL_PRESTAMOS || 'activosfijos@gestionyservicios.com.co',
+  /* Alertas y resumen diario de TI (soporte). */
+  ti: process.env.EMAIL_TI || 'sistemas@gestionyservicios.com.co',
+  /* Incapacidades, licencias y ausentismo. */
+  incapacidades: process.env.EMAIL_INCAPACIDADES || 'director@gestionyservicios.com.co',
   from: process.env.MAIL_FROM || 'Intranet Gestión y Servicios <no-responder@gestionyservicios.com.co>',
   smtp: process.env.SMTP_HOST
     ? {
@@ -31,7 +35,9 @@ export const MAIL = {
 export function destinatario(tipo) {
   if (MAIL.modo !== 'produccion') return MAIL.pruebas
   if (tipo === 'ausentismo' || tipo === 'incapacidad') return MAIL.incapacidades
-  return tipo === 'prestamo_equipos' ? MAIL.prestamos : MAIL.produccion
+  if (tipo === 'prestamo_equipos') return MAIL.prestamos
+  if (tipo === 'orden_servicio' || tipo === 'informe_ingreso') return MAIL.personal
+  return MAIL.produccion
 }
 
 export const URL_GLPI = process.env.URL_GLPI || 'https://glpi.gestionyservicios.com.co/'

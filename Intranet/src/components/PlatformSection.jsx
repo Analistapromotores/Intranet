@@ -5,7 +5,8 @@ import './PlatformSection.css'
 
 const svg = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
 
-export default function PlatformSection({ id, eyebrow = 'Plataforma digital', title, text, url, features = [], style }) {
+/* `ruta`: lo que se muestra tras el dominio en la ventana de la ilustración (por defecto /login; '' si la plataforma no tiene esa ruta). */
+export default function PlatformSection({ id, eyebrow = 'Plataforma digital', title, text, url, features = [], style, ruta = '/login' }) {
   const dominio = url.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
   return (
     <section className="pf" id={id} style={style} aria-labelledby={`${id}-title`}>
@@ -40,7 +41,7 @@ export default function PlatformSection({ id, eyebrow = 'Plataforma digital', ti
             <i /><i /><i />
             <span className="pf-mock__url">
               <svg {...svg} width="12" height="12" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-              {dominio}/login
+              {dominio}{ruta}
             </span>
           </span>
           <span className="pf-mock__screen">

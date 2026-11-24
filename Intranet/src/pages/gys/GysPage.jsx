@@ -306,6 +306,23 @@ export default function GysPage() {
             </div>
             <ul className="gy-docs gy-docs--list">{QUALITY.map((x, i) => <Recurso key={x[0]} item={x} i={i} />)}</ul>
           </div>
+
+          {/* Mapa de procesos: la misma animación interactiva del sitio de calidad, servida desde la intranet. */}
+          <div className="gy-wrap gy-mapa" id="gys-mapa" data-reveal>
+            <div className="gy-mapa__head">
+              <div>
+                <p className="gy-eyebrow">Sistema de gestión</p>
+                <h3>Mapa de procesos</h3>
+                <p className="gy-text">Así se relacionan los procesos estratégicos, misionales y de apoyo de Gestión y Servicios.</p>
+              </div>
+              <a className="gy-btn" href="/mapa-de-procesos/index.html" target="_blank" rel="noreferrer">
+                Ver en pantalla completa <IconExternal width={16} height={16} />
+              </a>
+            </div>
+            <div className="gy-mapa__marco">
+              <iframe src="/mapa-de-procesos/index.html" title="Mapa de procesos de Gestión y Servicios (interactivo)" loading="lazy" />
+            </div>
+          </div>
         </section>
 
         {/* ---------- SST ---------- */}

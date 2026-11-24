@@ -16,12 +16,13 @@ const SCOPE = 'https://www.googleapis.com/auth/spreadsheets'
 const b64u = (v) => Buffer.from(v).toString('base64url')
 
 function leerCuenta() {
-  const bruto = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
+  const bruto = process.env.GOOGLE_SERVICE_ACCOUNT_JSON || process.env.GMAIL_SERVICE_ACCOUNT_JSON
   if (!bruto) return null
   try {
     const c = JSON.parse(bruto.trim().startsWith('{') ? bruto : Buffer.from(bruto, 'base64').toString('utf8'))
     return c.client_email && c.private_key ? { email: c.client_email, clave: c.private_key } : null
   } catch {
+    console.error('[hoja] GOOGLE_SERVICE_ACCOUNT_JSON no es un JSON válido (¿está cortado? debe ir completo, en una sola línea): las hojas de Google quedan desactivadas.')
     return null
   }
 }
@@ -29,6 +30,15 @@ const cuenta = leerCuenta()
 const hojaId = String(process.env.SHEET_ID || '').trim().replace(/^.*\/d\//, '').replace(/\/.*$/, '')
 export const hojaActiva = Boolean(cuenta && hojaId)
 export const correoCuentaHoja = cuenta?.email || ''
+
+/* Los préstamos de equipos van a su propio libro de Google Sheets (el de TI), en una pestaña que ya existe (por su gid).
+   SHEET_ID_PRESTAMOS y SHEET_GID_PRESTAMOS lo cambian sin tocar el código. */
+const idDeHoja = (v) => String(v || '').trim().replace(/^.*\/d\//, '').replace(/\/.*$/, '')
+export const LIBRO_PRESTAMOS = {
+  id: idDeHoja(process.env.SHEET_ID_PRESTAMOS) || '1baGzADgGnI_SB22TYUkCJxsDonA2UMDUFLrodV2xEP8',
+  gid: Number(process.env.SHEET_GID_PRESTAMOS || 1259935553),
+}
+export const hojaPrestamosActiva = Boolean(cuenta)
 
 let token = { valor: '', vence: 0 }
 async function accessToken() {
@@ -52,9 +62,9 @@ async function accessToken() {
   return token.valor
 }
 
-async function llamar(ruta, { method = 'GET', cuerpo } = {}) {
+async function llamar(ruta, { method = 'GET', cuerpo, libro = hojaId } = {}) {
   const t = await accessToken()
-  const r = await fetch(`${API}/${hojaId}${ruta}`, {
+  const r = await fetch(`${API}/${libro}${ruta}`, {
     method,
     headers: { Authorization: `Bearer ${t}`, ...(cuerpo ? { 'Content-Type': 'application/json' } : {}) },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
@@ -66,7 +76,7 @@ async function llamar(ruta, { method = 'GET', cuerpo } = {}) {
     console.error(`[hoja] ${method} ${ruta.split('?')[0]}: ${r.status} ${d.error?.message || ''}`)
     const e = new Error(
       r.status === 403 || r.status === 404
-        ? `La hoja no está disponible: compártela como «Editor» con ${cuenta.email} y revisa SHEET_ID.`
+        ? `La hoja no está disponible: compártela como «Editor» con ${cuenta.email} y revisa su identificador.`
         : `Google Sheets rechazó la operación (${d.error?.status || r.status}).`,
     )
     throw e
@@ -121,5 +131,86 @@ export function actualizarCelda(pestana, numero, columna, valor) {
     if (i < 1) return false
     await llamar(`/values/${rango(pestana, `${letra(columna)}${i + 1}`)}?valueInputOption=RAW`, { method: 'PUT', cuerpo: { values: [[String(valor ?? '')]] } })
     return true
+  })
+}
+
+/* ---------- Libro de préstamos (hoja de respuestas del formulario FT-GCO-02) ---------- */
+const norm = (t) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+/* Fecha o fecha y hora (hora de Colombia) como número de serie de Excel/Sheets: la celda conserva el formato de fecha de la columna. */
+const serie = (iso, conHora = false) => {
+  if (!iso) return ''
+  if (conHora) return (new Date(iso).getTime() - 5 * 3600e3) / 86400e3 + 25569
+  const [y, m, d] = String(iso).split('-').map(Number)
+  return Date.UTC(y, m - 1, d) / 86400e3 + 25569
+}
+/* Equivalencia con las opciones que ya usa la hoja en «Seleccione Insumo». */
+const INSUMO = { 'Parlante + micrófono + cava 30 litros': 'Parlante + microfóno', 'Pendón': 'Pendon' }
+
+/* Columnas de la hoja de respuestas → dato (por el texto del encabezado). Las demás (prioridad, responsable, estado…) las llena
+   el equipo después, a mano. Cada elemento prestado ocupa una fila, como en el formulario. */
+function filaFormulario(cabecera, r, item) {
+  const vistos = new Set()
+  return cabecera.map((c) => {
+    const n = norm(c)
+    if (vistos.has(n)) return ''  // el formulario repite algunos encabezados (los de la 2.ª ronda llevan «2»)
+    let v
+    switch (n) {
+      case 'marca temporal': v = serie(r.marca, true); break
+      case 'direccion de correo electronico': v = r.correo; break
+      case 'fecha solicitud': v = serie(r.fechaSolicitud); break
+      case 'nombre del solicitante': v = r.nombre; break
+      case 'cargo': v = r.cargo; break
+      case 'area o proyecto': v = r.area; break
+      case 'identifique la necesidad': v = 'Préstamo de Activo Fijo o Elemento'; break
+      case 'descripcion de la necesidad': v = r.descripcion; break
+      case 'cantidad': v = Number(item.cantidad) || item.cantidad; break
+      case 'fecha inicio prestamo': v = serie(r.desde); break
+      case 'fecha devolucion activo': v = serie(r.hasta); break
+      case 'seleccione insumo': v = INSUMO[item.tipo] || item.tipo; break
+      default: return ''
+    }
+    vistos.add(n)
+    return v ?? ''
+  })
+}
+
+/* Agrega al libro de préstamos una fila por elemento. Si la pestaña no tiene los encabezados del formulario, usa sus propios. */
+export function registrarPrestamo(r) {
+  const libro = LIBRO_PRESTAMOS.id
+  return enCola(async () => {
+    const { sheets = [] } = await llamar('?fields=sheets.properties(sheetId,title,gridProperties)', { libro })
+    const pestana = sheets.find((x) => x.properties.sheetId === LIBRO_PRESTAMOS.gid)?.properties
+    if (!pestana) throw new Error('La pestaña de préstamos (gid) no existe en ese libro. Revisa SHEET_GID_PRESTAMOS.')
+    const titulo = pestana.title
+    const { values = [] } = await llamar(`/values/${rango(titulo, '1:1')}`, { libro })
+    const cabecera = (values[0] || []).map((c) => String(c ?? ''))
+    const esFormulario = cabecera.some((c) => norm(c) === 'seleccione insumo') && cabecera.some((c) => norm(c) === 'nombre del solicitante')
+    let filas
+    if (esFormulario) {
+      filas = r.items.map((it) => filaFormulario(cabecera, r, it))
+    } else {
+      const propios = ['Solicitud No.', 'Marca temporal', 'Nombre', 'Cargo', 'Correo', 'Área', 'Insumo', 'Cantidad', 'Fecha inicio préstamo', 'Fecha devolución', 'Descripción']
+      if (!cabecera.some((c) => c.trim())) await llamar(`/values/${rango(titulo, `A1:${letra(propios.length - 1)}1`)}?valueInputOption=RAW`, { method: 'PUT', cuerpo: { values: [propios] }, libro })
+      filas = r.items.map((it) => [r.numero, r.marca, r.nombre, r.cargo, r.correo, r.area, it.tipo, it.cantidad, r.desde, r.hasta, r.descripcion])
+    }
+    /* La fila de destino es la siguiente a la última respuesta real (última con dato en la columna A). El «agregar al final» de Google
+       cuenta también las filas vacías con formato que hay debajo y escribía muy lejos de las respuestas. */
+    const { values: colA = [] } = await llamar(`/values/${rango(titulo, 'A:A')}`, { libro })
+    const primera = Math.max(colA.length, 1) + 1
+    const ultima = primera + filas.length - 1
+    if (ultima > pestana.gridProperties.rowCount) {
+      await llamar(':batchUpdate', { method: 'POST', libro, cuerpo: { requests: [{ appendDimension: { sheetId: LIBRO_PRESTAMOS.gid, dimension: 'ROWS', length: ultima - pestana.gridProperties.rowCount + 20 } }] } })
+    }
+    await llamar(`/values/${rango(titulo, `A${primera}`)}?valueInputOption=RAW`, { method: 'PUT', cuerpo: { values: filas.map((f) => f.map((v) => v ?? '')) }, libro })
+    /* Las filas nuevas no heredan el formato de fecha: se copia el de la primera respuesta de la hoja (solo formato, no datos). */
+    if (esFormulario) {
+      const ancho = cabecera.length
+      await llamar(':batchUpdate', { method: 'POST', libro, cuerpo: { requests: [{ copyPaste: {
+        source: { sheetId: LIBRO_PRESTAMOS.gid, startRowIndex: 1, endRowIndex: 2, startColumnIndex: 0, endColumnIndex: ancho },
+        destination: { sheetId: LIBRO_PRESTAMOS.gid, startRowIndex: primera - 1, endRowIndex: ultima, startColumnIndex: 0, endColumnIndex: ancho },
+        pasteType: 'PASTE_FORMAT',
+      } }] } }).catch((e) => console.warn('[hoja] no se pudo copiar el formato de fecha:', e.message))
+    }
+    return { pestana: titulo, fila: primera, filas: filas.length }
   })
 }

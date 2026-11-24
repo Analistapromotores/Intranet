@@ -81,3 +81,7 @@ img {
 ::placeholder {
   color: var(--ink-soft);
 }
+
+/* Sin barras de desplazamiento visibles en ningún lado (página, menú, listas y ventanas): se sigue desplazando con la rueda, el teclado y el dedo. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }

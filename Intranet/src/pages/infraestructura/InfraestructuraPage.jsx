@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import VideoPlayer from '../../components/VideoPlayer.jsx'
 import Lightbox from '../../components/Lightbox.jsx'
 import CountUp from '../../components/CountUp.jsx'
+import PlatformSection from '../../components/PlatformSection.jsx'
+import { PLATAFORMAS } from '../../data/plataformas.js'
 import { IconCone, IconArrowRight, IconExternal } from '../../components/Icons.jsx'
 import { useReveal } from '../../lib/useReveal.js'
 import gysLogo from '../../assets/gys_logo.png'
@@ -39,6 +41,7 @@ const SECCIONES = [
   ['inf-historias', 'Historias'],
   ['inf-galeria', 'En terreno'],
   ['inf-mascota', 'Mascota'],
+  ['inf-plataforma', 'Plataforma'],
   ['inf-docs', 'Enlaces'],
 ]
 /* Fotos de cabecera de las dos actividades */
@@ -302,6 +305,16 @@ export default function InfraestructuraPage() {
             </div>
           </section>
         )}
+
+        {/* ---------- Plataforma del proyecto ---------- */}
+        <PlatformSection
+          id="inf-plataforma"
+          title="Conoce nuestra plataforma"
+          text="La plataforma de Infraestructura concentra la gestión digital del proyecto de recuperación de la malla vial. Ingresa con tu usuario para acceder."
+          url={PLATAFORMAS.infraestructura.url}
+          ruta=""
+          style={{ '--pf-accent': '#f26522', '--pf-deep': '#b83c0a', '--pf-soft': '#fff7ef', '--pf-ink': '#1d2a3a' }}
+        />
 
         {/* ---------- Enlaces y documentos ---------- */}
         <section className="inf-sec inf-docs" id="inf-docs" aria-labelledby="inf-docs-t">

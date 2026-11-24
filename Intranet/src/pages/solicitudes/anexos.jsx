@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { TIPOS } from '../../../shared/solicitudes.js'
-import { ENLACE, EXTENSIONES_ANEXO, MAX_ANEXOS, MAX_ANEXO_BYTES, MAX_ENLACES, extensionDe, formatoTamano } from '../../../shared/incapacidades.js'
+import { ENLACE, EXTENSIONES_ANEXO, MAX_ANEXOS, MAX_ANEXOS_TOTAL, MAX_ENLACES, extensionDe, formatoTamano } from '../../../shared/incapacidades.js'
 import { StatusBadge } from './ui.jsx'
 import { IconAlert, IconArrowLeft, IconCheckCircle, IconClock, IconList, IconPlus, IconX } from './icons.jsx'
 import { MARCA } from './brand.js'
@@ -33,7 +33,6 @@ export function AnexosEditor({ anexos, enlaces, onChange, error, errorEnlaces })
     const nuevos = []
     for (const f of Array.from(lista || [])) {
       if (!EXTENSIONES_ANEXO.includes(extensionDe(f.name))) { setAviso(`«${f.name}»: usa PDF, imagen (JPG, PNG, WebP), Word o Excel.`); continue }
-      if (f.size > MAX_ANEXO_BYTES) { setAviso(`«${f.name}» pesa ${formatoTamano(f.size)}; el máximo es ${formatoTamano(MAX_ANEXO_BYTES)}.`); continue }
       try { nuevos.push(await leer(f)) } catch (e) { setAviso(e.message) }
     }
     if (nuevos.length) onChange({ anexos: [...anexos, ...nuevos].slice(0, MAX_ANEXOS + 1), enlaces })
@@ -55,7 +54,7 @@ export function AnexosEditor({ anexos, enlaces, onChange, error, errorEnlaces })
       <div className="an__block">
         <div className="an__head">
           <b>Archivos anexos</b>
-          <small>PDF, imagen, Word o Excel · hasta {MAX_ANEXOS} archivos de {formatoTamano(MAX_ANEXO_BYTES)} cada uno</small>
+          <small>PDF, imagen, Word o Excel · hasta {MAX_ANEXOS} archivos, {formatoTamano(MAX_ANEXOS_TOTAL)} en total</small>
         </div>
         <ul className="an__list" aria-label="Archivos anexos">
           {anexos.map((a, i) => (
@@ -95,7 +94,7 @@ export function AnexosEditor({ anexos, enlaces, onChange, error, errorEnlaces })
 }
 
 /* Pantalla de «enviado»: número de solicitud y cómo consultarla. */
-export function Enviado({ resultado, destino, volverHref = '#solicitudes', volverTexto = 'Volver a Solicitudes' }) {
+export function Enviado({ resultado, volverHref = '#solicitudes', volverTexto = 'Volver a Solicitudes' }) {
   const tipo = TIPOS[resultado.tipo]
   return (
     <div className="sv-success" role="status">
@@ -109,7 +108,6 @@ export function Enviado({ resultado, destino, volverHref = '#solicitudes', volve
           <div><dt>Tipo</dt><dd>{tipo.nombre}</dd></div>
           <div><dt>Fecha</dt><dd>{new Date(resultado.creada).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })}</dd></div>
           <div><dt>Estado</dt><dd><StatusBadge estado={resultado.estado} /></dd></div>
-          <div><dt>Enviado a</dt><dd>{destino}</dd></div>
         </dl>
       </div>
       {resultado.aviso && <p className="sv-callout sv-callout--warn"><IconAlert width={20} height={20} /> <span>{resultado.aviso}</span></p>}

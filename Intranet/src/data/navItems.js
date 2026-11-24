@@ -38,7 +38,7 @@ export const navItems = [
   { id: 'gys', grupo: 'Gestión y Servicios', label: 'G&S', href: '#gys', Icon: IconStar, accent: 'red', quickAccess: false },
   { id: 'promotores', grupo: 'Gestión y Servicios', label: 'Promotores', href: '#promotores', Icon: IconMegaphone, accent: 'red', quickAccess: false, plataforma: PLATAFORMAS.promotores },
   { id: 'mediadores', grupo: 'Gestión y Servicios', label: 'Mediadores', href: '#mediadores', Icon: IconUser, accent: 'blue', quickAccess: false },
-  { id: 'infraestructura', grupo: 'Gestión y Servicios', label: 'Infraestructura', href: '#infraestructura', Icon: IconCone, accent: 'blue', quickAccess: false },
+  { id: 'infraestructura', grupo: 'Gestión y Servicios', label: 'Infraestructura', href: '#infraestructura', Icon: IconCone, accent: 'blue', quickAccess: false, plataforma: PLATAFORMAS.infraestructura },
 
   /* Directorio: siempre de último en el menú. */
   /* Solo para el rol TI (y admin): alertas y seguimiento. */

@@ -41,3 +41,13 @@ Intranet/src/assets/mediadores/*.mp4
 .claude/
 skills-lock.json
 **/skills-lock.json
+
+# --- Copias sueltas de variables de entorno con secretos (nunca se versionan) ---
+Intranet/env.txt
+env.txt
+*.env.txt
+
+# --- Claves de cuentas de servicio de Google (nunca se versionan) ---
+promotores-*.json
+Intranet/promotores-*.json
+**/*service-account*.json

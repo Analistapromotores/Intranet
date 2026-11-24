@@ -44,7 +44,9 @@ const vista = (r, completo = true) => ({
 })
 
 /* ---------- Excel FT-OP-76: el formato trae dos copias en la misma hoja ---------- */
-const COPIAS = [0, 33]
+/* La plantilla trae el formato dos veces en la misma hoja (filas 1-27 y 34-60): solo se usa la primera y se borra el resto. */
+const COPIAS = [0]
+const ULTIMA_FILA = 27
 const CASILLA_MOTIVO = { cita: 'C', diligencia: 'F', calamidad: 'I', empresarial: 'K', licencia: 'M' }
 const fechaExcel = (iso) => {
   const [y, m, d] = String(iso).split('-').map(Number)
@@ -56,6 +58,12 @@ export async function excelAusentismo(d) {
   const wb = new ExcelJS.Workbook()
   await wb.xlsx.readFile(path.join(ROOT, 'server', 'templates', 'ausentismo.xlsx'))
   const ws = wb.worksheets[0]
+  /* Se quita todo lo que está debajo del formato: celdas combinadas, filas y la imagen (logo) de la segunda copia. */
+  for (const rango of [...(ws.model.merges || [])]) {
+    if (Number(/\d+/.exec(rango)?.[0]) > ULTIMA_FILA) ws.unMergeCells(rango)
+  }
+  ws._rows.length = Math.min(ws._rows.length, ULTIMA_FILA)
+  if (Array.isArray(ws._media)) ws._media = ws._media.filter((m) => (m.range?.tl?.nativeRow ?? m.range?.tl?.row ?? 0) < ULTIMA_FILA)
   for (const o of COPIAS) {
     const set = (col, fila, valor) => { ws.getCell(`${col}${fila + o}`).value = valor }
     const fecha = (col, fila, iso) => { const c = ws.getCell(`${col}${fila + o}`); c.value = fechaExcel(iso); c.numFmt = 'dd/mm/yyyy' }

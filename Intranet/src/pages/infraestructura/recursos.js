@@ -46,4 +46,5 @@ export const HISTORIAS = Object.entries(historias)
   .map(([ruta, src], i) => ({ ruta, src, titulo: ['Infraestructura que transforma', 'Seguimos construyendo ciudad', 'Así se recupera Cali'][i] || 'Historia de obra' }))
 /* Videos propios (MP4 optimizados en public/media/infraestructura). */
 const MEDIA = `${import.meta.env.BASE_URL}media/infraestructura/`
+export const VIDEO_CIERRE = { src: `${MEDIA}fin-de-anio-2026.mp4`, poster: `${MEDIA}fin-de-anio-2026.jpg` }
 export const VIDEO_DRON = { hero: `${MEDIA}dron-hero.mp4`, completo: `${MEDIA}dron.mp4`, poster: `${MEDIA}dron.jpg` }

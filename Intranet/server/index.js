@@ -229,6 +229,16 @@ app.get('/api/health', async (_req, res) => {
 
 const api = express.Router()
 
+/* Campañas de temporada: «Así cerramos en Infraestructura» dura 3 días desde la primera vez que alguien abre el sitio. */
+const CAMPANAS_FILE = path.join(DATA_DIR, 'campanas.json')
+const DIAS_CIERRE_INFRA = 3
+api.get('/campanas/cierre-infraestructura', async (_req, res) => {
+  const inicio = await update(CAMPANAS_FILE, {}, (d) => { d.cierreInfra ||= { inicio: new Date().toISOString() }; return d.cierreInfra.inicio })
+  const hasta = new Date(new Date(inicio).getTime() + DIAS_CIERRE_INFRA * 86400e3)
+  res.set('Cache-Control', 'no-store')
+  res.json({ activa: Date.now() < hasta.getTime(), hasta: hasta.toISOString() })
+})
+
 api.get('/birthdays', async (_req, res) => {
   const people = await readJson(PEOPLE_FILE, [])
   const wishes = await readJson(WISHES_FILE, [])

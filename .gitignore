@@ -51,3 +51,6 @@ env.txt
 promotores-*.json
 Intranet/promotores-*.json
 **/*service-account*.json
+
+# Video original de fin de año de Infraestructura (56 MB): la web usa la versión optimizada de public/media
+Intranet/docs/*.mp4

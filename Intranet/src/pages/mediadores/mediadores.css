@@ -457,3 +457,6 @@
   .med-hero__art::before, .med-hero__art::after, .med-hero__art span, .med-hero__art img { animation: none; }
   .med-btn, .med-stats article, .med-do article, .med-activity__list article, .med-docs a { transition: none; }
 }
+
+/* Superhéroe festivo en el encabezado (temporada de fin de año) */
+.med-hero__art img.med-hero__fiestas { width: auto; max-width: 100%; max-height: 460px; }

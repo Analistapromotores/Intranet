@@ -1,0 +1,148 @@
+/* Decoración de fin de año + ventana «Así cerramos en Infraestructura» */
+
+/* ---------- Luces y nieve (sin clics, bajo cualquier ventana emergente) ---------- */
+.tp-adornos { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.tp-luces { position: absolute; top: -3px; left: 0; right: 0; display: flex; justify-content: space-between; margin: 0; padding: 0 6px; list-style: none; height: 22px; }
+.tp-luces::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 2px; background: #2b3a3a; opacity: .55; border-radius: 2px; }
+.tp-luces li { position: relative; width: 9px; height: 13px; margin-top: 3px; border-radius: 50% 50% 55% 55%; background: var(--c); box-shadow: 0 0 9px 2px var(--c); transform-origin: 50% 0; animation: tp-parpadeo 2.6s ease-in-out infinite; animation-delay: var(--d); }
+.tp-luces li::before { content: ''; position: absolute; left: 50%; top: -4px; width: 4px; height: 4px; margin-left: -2px; background: #3a4747; border-radius: 1px; }
+@keyframes tp-parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.tp-copos i { position: absolute; top: -12px; width: var(--t); height: var(--t); border-radius: 50%; background: #fff; opacity: .85; box-shadow: 0 0 6px rgba(120, 160, 220, .55); animation: tp-cae var(--dur) linear infinite, tp-vaiven 5s ease-in-out infinite alternate; animation-delay: var(--ret), var(--ret); }
+@keyframes tp-cae { to { top: 105vh; } }
+@keyframes tp-vaiven { from { margin-left: calc(var(--v) * -1); } to { margin-left: var(--v); } }
+@media (max-width: 720px) {
+  .tp-luces li:nth-child(even) { display: none; }
+  .tp-copos i:nth-child(n + 12) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-copos { display: none; }
+  .tp-luces li { animation: none; }
+}
+@media print { .tp-adornos { display: none; } }
+
+/* ---------- Tarjeta de felicitación con cuenta regresiva ---------- */
+.tp-banner { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; margin: 40px 0 20px; padding: 20px 26px; border-radius: 22px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #1458b8 0%, #073b82 55%, #062a5e 100%); box-shadow: 0 14px 34px rgba(7, 59, 130, .28); overflow: visible; isolation: isolate; }
+.tp-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(circle at 92% 0%, rgba(245, 197, 66, .28), transparent 38%), radial-gradient(circle at 8% 100%, rgba(229, 37, 47, .3), transparent 36%); }
+.tp-banner__emblema { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); animation: tp-balanceo 5s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes tp-balanceo { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.tp-kicker { margin: 0 0 4px; color: #f5c542; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.tp-banner h2 { margin: 0 0 6px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; color: #fff; }
+.tp-banner h2 em { color: #f5c542; font-style: normal; }
+.tp-banner__texto p:last-child { margin: 0; max-width: 52ch; color: rgba(255, 255, 255, .86); font-size: 14.5px; line-height: 1.5; }
+.tp-contador { text-align: center; }
+.tp-contador__t { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+.tp-contador ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-contador li { display: grid; min-width: 62px; padding: 10px 6px 8px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 14px; background: rgba(255, 255, 255, .12); backdrop-filter: blur(6px); }
+.tp-contador b { font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tp-contador span { margin-top: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #f5c542; }
+.tp-feliz { margin: 0; font-size: 26px; font-weight: 800; color: #f5c542; }
+@media (max-width: 900px) {
+  .tp-banner { grid-template-columns: auto 1fr; }
+  .tp-contador { grid-column: 1 / -1; }
+  .tp-contador ul { justify-content: center; }
+}
+@media (max-width: 520px) {
+  .tp-banner { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 18px; }
+  .tp-contador li { min-width: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .tp-banner__emblema { animation: none; } }
+@media print { .tp-banner { display: none; } }
+
+/* ---------- Bolas 3D colgantes ---------- */
+.tp-colgantes { position: absolute; inset: 0 0 auto 0; height: 0; }
+.tp-colgante, .tp-cierre__bola { position: absolute; top: 14px; width: 34px; transform-origin: 50% 0; animation: tp-columpio 4.6s ease-in-out infinite; animation-delay: var(--d); filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .28)); }
+.tp-colgante > i, .tp-cierre__bola > i { display: block; width: 1.5px; height: var(--l); margin: 0 auto; background: linear-gradient(#cfd8dc, #8aa); opacity: .8; }
+.tp-colgante svg, .tp-cierre__bola svg { display: block; margin-top: -2px; }
+@keyframes tp-columpio { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@media (max-width: 900px) { .tp-colgantes { display: none; } }
+
+/* ---------- Adornos 3D de la tarjeta de fiestas ---------- */
+.tp-banner { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; will-change: transform; }
+.tp-banner__deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.tp-st { position: absolute; width: 22px; opacity: .9; filter: drop-shadow(0 0 7px rgba(255, 212, 90, .9)); animation: tp-titila 2.8s ease-in-out infinite; }
+.tp-st--1 { left: 57%; top: 7%; width: 16px; animation-delay: .2s; } .tp-st--2 { left: 30%; top: 86%; width: 22px; animation-delay: 1s; }
+.tp-st--3 { left: 47%; bottom: 12%; width: 14px; animation-delay: 1.6s; } .tp-st--4 { right: 31%; top: 18%; width: 18px; animation-delay: .6s; }
+.tp-st--5 { right: 4%; bottom: 10%; width: 20px; animation-delay: 2s; } .tp-st--6 { left: 3%; top: 8%; width: 14px; animation-delay: 1.3s; }
+@keyframes tp-titila { 0%, 100% { opacity: .35; transform: scale(.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(18deg); } }
+.tp-regalo { position: absolute; bottom: -12px; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .3)); }
+.tp-regalo--a { right: 290px; width: 56px; bottom: -6px; } .tp-regalo--b { right: 500px; width: 46px; bottom: -6px; }
+/* La pajarita de Promotores asoma por encima de la tarjeta, con su copa y su bengala */
+.tp-pajarita { position: absolute; right: 346px; bottom: -4px; z-index: 2; width: 164px; height: auto; pointer-events: none; transform-origin: 50% 100%; animation: tp-baila 3.2s ease-in-out infinite; filter: drop-shadow(0 14px 10px rgba(0, 0, 0, .38)); }
+@keyframes tp-baila { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-6px); } }
+@media (max-width: 1180px) { .tp-regalo { display: none; } .tp-pajarita { right: 18px; width: 130px; } }
+@media (max-width: 900px) { .tp-pajarita { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-pajarita { animation: none; } }
+
+/* ---------- Castor de Infraestructura en la esquina ---------- */
+.tp-castor { position: fixed; right: 14px; bottom: 8px; z-index: 36; width: 214px; display: grid; justify-items: end; gap: 4px; pointer-events: none; }
+.tp-castor { transition: transform .45s cubic-bezier(.4, 0, .2, 1), opacity .35s; }
+.tp-castor--escondido { transform: translateY(125%); opacity: 0; }
+.tp-castor--escondido > * { pointer-events: none; }
+.tp-castor > * { pointer-events: auto; }
+.tp-castor__x { position: absolute; right: 2px; top: -6px; z-index: 3; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(16, 42, 86, .78); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s; }
+.tp-castor:hover .tp-castor__x, .tp-castor__x:focus-visible { opacity: 1; }
+.tp-castor__globo { position: relative; z-index: 2; margin: 0 6px 2px 0; padding: 9px 13px 8px; max-width: 190px; border: 2px solid #f5c542; border-radius: 16px; background: #fff; color: #102a56; text-align: left; font: inherit; box-shadow: 0 10px 22px rgba(7, 30, 70, .28); cursor: pointer; transform-origin: 80% 100%; animation: tp-globo .6s cubic-bezier(.34, 1.5, .64, 1) .6s both; }
+.tp-castor__globo::after { content: ''; position: absolute; right: 52px; bottom: -9px; width: 14px; height: 14px; background: #fff; border-right: 2px solid #f5c542; border-bottom: 2px solid #f5c542; transform: rotate(45deg); }
+.tp-castor__globo b { display: block; font-size: 14.5px; color: #b83c0a; }
+.tp-castor__globo span { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.3; color: #3b4a66; }
+.tp-castor__globo:hover { background: #fff8e6; }
+@keyframes tp-globo { from { opacity: 0; transform: scale(.4) translateY(10px); } to { opacity: 1; transform: none; } }
+.tp-castor__escena { position: relative; width: 190px; height: 176px; }
+.tp-castor__img { position: absolute; right: 6px; bottom: 0; width: 118px; padding: 0; border: 0; background: none; cursor: pointer; animation: tp-brinca 3.4s ease-in-out infinite; filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .32)); }
+.tp-castor__img img { display: block; width: 100%; height: auto; }
+.tp-castor__img:hover { animation-duration: 1.4s; }
+@keyframes tp-brinca { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1.5deg); } }
+.tp-castor__regalo { position: absolute; bottom: 0; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .3)); }
+.tp-castor__regalo--a { left: 8px; width: 54px; } .tp-castor__regalo--b { left: 46px; width: 44px; bottom: -2px; }
+@media (max-width: 720px) { .tp-castor { width: 120px; right: 6px; } .tp-castor__globo { display: none; } .tp-castor__escena { width: 120px; height: 120px; } .tp-castor__img { width: 80px; } .tp-castor__regalo--a { width: 34px; } .tp-castor__regalo--b { left: 24px; width: 28px; } }
+@media (prefers-reduced-motion: reduce) { .tp-castor__img, .tp-castor__globo, .tp-colgante, .tp-cierre__bola, .tp-st { animation: none; } }
+@media print { .tp-castor { display: none; } }
+
+/* ---------- «Así cerramos en Infraestructura» ---------- */
+@property --tp-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.tp-cierre { width: min(900px, calc(100vw - 24px)); max-height: none; padding: 0; border: 0; background: transparent; overflow: visible; }
+.tp-cierre::backdrop { background: radial-gradient(circle at 50% 30%, rgba(184, 60, 10, .35), rgba(6, 14, 32, .86) 70%); backdrop-filter: blur(5px); }
+.tp-cierre__marco { padding: 3px; border-radius: 30px; background: conic-gradient(from var(--tp-ang), #ffe08a, #f26522, #1f5fa8, #ffffff, #ffe08a); animation: tp-gira 7s linear infinite, tp-entra .55s cubic-bezier(.2, .8, .2, 1) both; box-shadow: 0 0 60px rgba(242, 101, 34, .45), 0 30px 80px rgba(0, 0, 0, .55); }
+@keyframes tp-gira { to { --tp-ang: 360deg; } }
+@keyframes tp-entra { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
+.tp-cierre__panel { position: relative; padding: 34px 28px 22px; border-radius: 27px; color: #fff; background: radial-gradient(120% 90% at 85% 0%, #e0580f 0%, transparent 55%), radial-gradient(100% 100% at 0% 100%, #1458b8 0%, transparent 60%), linear-gradient(165deg, #0c2a57 0%, #0a1f45 60%, #3a1608 100%); overflow: visible; isolation: isolate; }
+.tp-cierre__colgantes { position: absolute; left: 0; right: 0; top: -2px; height: 0; z-index: 3; pointer-events: none; }
+.tp-cierre__bola { top: 0; width: 30px; margin-left: -15px; }
+.tp-cierre__nieve, .tp-cierre__confeti { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: 27px; pointer-events: none; }
+.tp-cierre__nieve i { position: absolute; top: -10px; width: var(--t); height: var(--t); border-radius: 50%; background: #fff; opacity: .8; animation: tp-cae var(--dur) linear infinite; animation-delay: var(--ret); }
+.tp-cierre__confeti { z-index: 4; overflow: visible; }
+.tp-cierre__confeti i { position: absolute; left: 50%; top: 22%; width: 9px; height: 14px; border-radius: 2px; background: var(--c); opacity: 0; animation: tp-confeti 1.5s cubic-bezier(.15, .8, .3, 1) var(--dl) 1 both; }
+@keyframes tp-confeti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 55% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 340px)) rotate(var(--g)); } }
+.tp-cierre__cinta { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 5px 18px 5px 12px; border-radius: 999px; background: linear-gradient(90deg, #f5c542, #ffd45a); color: #7a3b00; font-size: 12px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; box-shadow: 0 6px 14px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.tp-cierre__est { width: 16px; animation: tp-titila 2.4s ease-in-out infinite; }
+.tp-cierre h2 { margin: 0; font-size: clamp(26px, 4.2vw, 40px); line-height: 1.1; color: #fff; text-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
+.tp-cierre h2 em { font-style: normal; background: linear-gradient(90deg, #ffe08a, #ff9a3d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tp-cierre__sub { margin: 8px 0 18px; color: rgba(255, 255, 255, .85); font-size: 15px; }
+.tp-cierre__video { position: relative; overflow: hidden; border-radius: 18px; background: #000; aspect-ratio: 16 / 9; border: 2px solid rgba(255, 224, 138, .8); box-shadow: 0 0 0 5px rgba(255, 255, 255, .08), 0 18px 44px rgba(0, 0, 0, .5), 0 0 40px rgba(242, 101, 34, .35); }
+.tp-cierre__video video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.tp-cierre__play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 84px; height: 84px; padding-left: 5px; border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%; background: linear-gradient(145deg, #ff8a3d, #e0580f); color: #fff; cursor: pointer; transform: translate(-50%, -50%); box-shadow: 0 14px 34px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .45); animation: tp-late 1.8s ease-in-out infinite; }
+.tp-cierre__play:hover, .tp-cierre__play:focus-visible { background: linear-gradient(145deg, #ffa05e, #f26522); }
+@keyframes tp-late { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.09); } }
+.tp-cierre__pie { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding-right: 130px; }
+.tp-cierre__pie img { height: 36px; padding: 4px 10px; border-radius: 12px; background: rgba(255, 255, 255, .94); }
+.tp-cierre__btn { padding: 11px 22px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #f5b72b); color: #7a3b00; font-weight: 800; text-decoration: none; box-shadow: 0 8px 18px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .7); transition: transform .2s; }
+.tp-cierre__btn:hover, .tp-cierre__btn:focus-visible { transform: translateY(-2px); }
+.tp-cierre__x { position: absolute; right: 14px; top: 12px; z-index: 5; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255, 255, 255, .4); border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
+.tp-cierre__x:hover, .tp-cierre__x:focus-visible { background: rgba(255, 255, 255, .34); }
+.tp-cierre__castor { position: absolute; right: -58px; bottom: -60px; z-index: 6; width: 186px; pointer-events: none; animation: tp-brinca 3.4s ease-in-out infinite; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .5)); }
+.tp-cierre__castor img { display: block; width: 100%; height: auto; }
+@media (max-width: 1040px) { .tp-cierre__castor { display: none; } .tp-cierre__pie { padding-right: 0; } }
+@media (max-width: 760px) {
+  .tp-cierre__panel { padding: 30px 16px 18px; }
+  .tp-cierre__pie { padding-right: 0; }
+  .tp-cierre__castor { display: none; }
+  .tp-cierre__play { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .tp-cierre__marco, .tp-cierre__castor, .tp-cierre__play, .tp-cierre__est { animation: none; } .tp-cierre__confeti, .tp-cierre__nieve { display: none; } }
+
+/* ---------- Personajes festivos en las tarjetas de proyecto (inicio) ---------- */
+.proj--fiestas { position: relative; overflow: visible; }
+.proj__festivo { position: absolute; top: -12px; right: 12px; z-index: 2; width: auto; height: 92px; pointer-events: none; filter: drop-shadow(0 8px 8px rgba(7, 30, 70, .28)); transform-origin: 50% 100%; animation: tp-saluda 3.6s ease-in-out infinite; }
+@keyframes tp-saluda { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .proj__festivo { animation: none; } .tp-castor { transition: none; } }
+@media print { .proj__festivo { display: none; } }

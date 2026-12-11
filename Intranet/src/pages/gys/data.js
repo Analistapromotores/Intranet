@@ -14,6 +14,8 @@ export const FORMATS = [
   ['Solicitud de anticipo', 'https://docs.google.com/spreadsheets/d/19aWJ2r-rtZM9lLwaV-i2j1R8Mkh_UhcP/edit?gid=645297917#gid=645297917'],
   ['Solicitud de pedido', 'https://docs.google.com/spreadsheets/d/1rmrvV5VMJQRi3pXddXVkocDlN-cDXbZR/edit?gid=215689962#gid=215689962'],
   ['Orden de compra', 'https://docs.google.com/spreadsheets/d/1KiQ7XCrjX9mZIFQsW1YBgFhu0Mfhp8Q0/edit?gid=464868680#gid=464868680'],
+  ['Hoja membrete GYS (Word)', 'https://docs.google.com/document/d/1wuqsH5VI3a_b2iHc1uSs-KCprGd0inJL/edit'],
+  ['Hoja membrete de contrato GYS', 'https://docs.google.com/document/d/1Y5Y05773cfJiTJgXwbqS89Ed9dUeswspYH1ojb0XZ5c/edit'],
 ]
 export const QUALITY = [
   ['Política de calidad', 'https://drive.google.com/file/d/1gOaA7Dmdnl71WIIUNmiKmG4QLJar6mVX/view'], ['Objetivos de calidad', 'https://drive.google.com/file/d/1k-vxrcrFjG5cvwZz_RnxXSCuU7gKSeHl/view'], ['Alcance del SGC', 'https://drive.google.com/file/d/1Hd7CxuaJ3OhTDiC2wbAXuCVcwgZyf4hn/view'], ['Diseño y ajuste de procesos', 'https://drive.google.com/file/d/18VuCU_IMDVLkstAsgnHQ8-D_nIIx_E4d/view'], ['Mejoramiento continuo', 'https://drive.google.com/file/d/11kwHyZMZOnfVP-rmlYY0ZjHtX8myCL-E/view'], ['Salidas no conformes', 'https://drive.google.com/file/d/1Eo1tEsPbT6KsreM_UJPKqXaItIDQJpym/view'],

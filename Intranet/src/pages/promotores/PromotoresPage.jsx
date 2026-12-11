@@ -10,6 +10,8 @@ import gysLogo from '../../assets/gys_logo.png'
 import alcaldia from '../../assets/alcaldia-cali.png'
 import logoMCBBlanco from '../../assets/mi-cali-bella/logo-bn.png'
 import bellaSaluda from '../../assets/mi-cali-bella/bella-saluda.png'
+import pajaritoFestivo from '../../assets/inicio/pajarito-navideno.webp'
+import { temporadaActiva } from '../../data/campanas.js'
 import bellaFrente from '../../assets/mi-cali-bella/bella-frente.png'
 import bellaVuela from '../../assets/mi-cali-bella/bella-vuela.png'
 import bellaFeliz from '../../assets/mi-cali-bella/bella-feliz.png'
@@ -117,7 +119,9 @@ export default function PromotoresPage() {
           </div>
           <div className="mcb-hero__art" data-reveal>
             <span className="mcb-hero__disc" />
-            <img className="mcb-hero__bella" src={bellaSaluda} alt="Bella, mascota del proyecto" />
+            {temporadaActiva()
+              ? <img className="mcb-hero__bella mcb-hero__bella--fiestas" src={pajaritoFestivo} alt="Bella, mascota del proyecto, celebrando el fin de año con una bengala y un brindis" />
+              : <img className="mcb-hero__bella" src={bellaSaluda} alt="Bella, mascota del proyecto" />}
             <img className="mcb-hero__sticker mcb-hero__sticker--a" src={bellaBien} alt="" />
             <img className="mcb-hero__sticker mcb-hero__sticker--b" src={bellaCorazon} alt="" />
           </div>

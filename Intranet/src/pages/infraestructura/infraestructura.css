@@ -264,3 +264,14 @@
 @media (max-width: 560px) { .inf-links a { flex-wrap: wrap; } .inf-links__go { margin-left: 76px; } }
 .inf-links .inf-links__ico { color: #fff; }
 .inf-links .inf-links__ico svg { stroke: #fff; stroke-width: 2; fill: rgba(255, 255, 255, .18); }
+
+/* Video de cierre de año, con el castor navideño al lado */
+.inf-cierre__escena { position: relative; width: min(960px, 100%); margin: 0 auto; }
+.inf-cierre__video { width: 100%; border-radius: 22px; overflow: hidden; box-shadow: 0 18px 44px rgba(184, 60, 10, .22); }
+.inf-cierre__castor { position: absolute; right: -92px; bottom: -34px; z-index: 2; width: 232px; height: auto; pointer-events: none; filter: drop-shadow(0 18px 14px rgba(120, 40, 5, .35)); animation: inf-castor-baila 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes inf-castor-baila { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-8px); } }
+@media (max-width: 1240px) { .inf-cierre__castor { position: static; display: block; margin: 14px auto 0; width: 190px; } }
+@media (prefers-reduced-motion: reduce) { .inf-cierre__castor { animation: none; } }
+
+/* Castor festivo en el encabezado (temporada de fin de año) */
+.inf-hero__castor--fiestas { width: auto; max-width: 92%; max-height: 500px; }

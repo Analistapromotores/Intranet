@@ -7,6 +7,8 @@ import logoVertical from '../../assets/mediadores/IMAGENES/MEDIADORES DE CONVIVE
 import heroImage from '../../assets/mediadores/IMAGENES/CARTILLA_MEDIADORES_PARTE1-03 (1).png'
 import teamImage from '../../assets/mediadores/IMAGENES/CARTILLA_MEDIADORES_PARTE3_Mesa de trabajo 1.png'
 import ValleMap from './ValleMap.jsx'
+import { temporadaActiva } from '../../data/campanas.js'
+import superheroeFestivo from '../../assets/mediadores/superheroe-festivo.webp'
 import './mediadores.css'
 
 const STATS = [
@@ -56,8 +58,9 @@ const MEDIADORES_VIDEOS = [
 export default function MediadoresPage() {
   useReveal()
   useEffect(() => { const h = window.location.hash.replace(/^#/, ''); const section = h && h !== 'mediadores' ? document.getElementById(h) : null; if (section) section.scrollIntoView(); else window.scrollTo({ top: 0, behavior: 'auto' }) }, [])
+  const fiestas = temporadaActiva()
   return <div className="med"><main>
-    <section className="med-hero" id="mediadores-proyecto"><div className="med-wrap med-hero__grid"><div data-reveal><a className="med-home" href="#inicio">Intranet · Gestión y Servicios</a><img className="med-logo" src={logo} alt="Mediadores de Convivencia" /><p className="med-kicker">Evolución de Gestores</p><h1>Diálogo que construye <em>convivencia</em>.</h1><p className="med-lead">Estrategia civil de la Gobernación del Valle del Cauca que trabaja desde la prevención, la mediación, la pedagogía y la articulación territorial para acercar la institucionalidad a la ciudadanía.</p><a className="med-btn" href="https://docs.google.com/presentation/d/1T3SoJQwjnmxo6mtSK20HaGyDXdOKAnt3/edit" target="_blank" rel="noreferrer">Conocer el programa <IconArrowRight width={18} height={18} /></a></div><div className="med-hero__art" data-reveal><span /><img src={heroImage} alt="Mediador de Convivencia en territorio" /></div></div></section>
+    <section className="med-hero" id="mediadores-proyecto"><div className="med-wrap med-hero__grid"><div data-reveal><a className="med-home" href="#inicio">Intranet · Gestión y Servicios</a><img className="med-logo" src={logo} alt="Mediadores de Convivencia" /><p className="med-kicker">Evolución de Gestores</p><h1>Diálogo que construye <em>convivencia</em>.</h1><p className="med-lead">Estrategia civil de la Gobernación del Valle del Cauca que trabaja desde la prevención, la mediación, la pedagogía y la articulación territorial para acercar la institucionalidad a la ciudadanía.</p><a className="med-btn" href="https://docs.google.com/presentation/d/1T3SoJQwjnmxo6mtSK20HaGyDXdOKAnt3/edit" target="_blank" rel="noreferrer">Conocer el programa <IconArrowRight width={18} height={18} /></a></div><div className="med-hero__art" data-reveal><span />{fiestas ? <img className="med-hero__fiestas" src={superheroeFestivo} alt="El superhéroe de Mediadores de Convivencia con gorro festivo y una capa de fuegos artificiales" /> : <img src={heroImage} alt="Mediador de Convivencia en territorio" />}</div></div></section>
 
     <section className="med-stats" aria-label="Mediadores en cifras"><div className="med-wrap"><p className="med-section-label">Mediadores en cifras</p><div className="med-stats__grid">{STATS.map(([value, label, period]) => <article key={label} data-reveal><strong>{value}</strong><span>{label}</span><small>{period}</small></article>)}</div></div></section>
 

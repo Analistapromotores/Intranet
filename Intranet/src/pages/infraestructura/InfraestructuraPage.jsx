@@ -3,12 +3,14 @@ import VideoPlayer from '../../components/VideoPlayer.jsx'
 import Lightbox from '../../components/Lightbox.jsx'
 import CountUp from '../../components/CountUp.jsx'
 import PlatformSection from '../../components/PlatformSection.jsx'
+import castorNavidad from '../../assets/infraestructura/castor-3d-navidad.webp'
+import { temporadaActiva } from '../../data/campanas.js'
 import { PLATAFORMAS } from '../../data/plataformas.js'
 import { IconCone, IconArrowRight, IconExternal } from '../../components/Icons.jsx'
 import { useReveal } from '../../lib/useReveal.js'
 import gysLogo from '../../assets/gys_logo.png'
 import { ACTIVIDADES, CIFRAS_CALI, COMPONENTES, ENLACES, FUENTE_CIFRAS, PROYECTO } from './data.js'
-import { CASTOR_3D, CASTOR_STICKERS, FOTOS, HISTORIAS, LOGO, VIDEO_DRON } from './recursos.js'
+import { CASTOR_3D, CASTOR_STICKERS, FOTOS, HISTORIAS, LOGO, VIDEO_CIERRE, VIDEO_DRON } from './recursos.js'
 import './infraestructura.css'
 
 /* Infraestructura vial de Cali · «El camino»: la página se recorre como una vía, de la obra en el aire
@@ -38,6 +40,7 @@ const SECCIONES = [
   ['inf-cifras', 'Cali en cifras'],
   ['inf-aporte', 'Nuestro aporte'],
   ['inf-actividades', 'Actividades'],
+  ['inf-cierre', 'Cierre de año'],
   ['inf-historias', 'Historias'],
   ['inf-galeria', 'En terreno'],
   ['inf-mascota', 'Mascota'],
@@ -119,7 +122,9 @@ export default function InfraestructuraPage() {
             </div>
           </div>
           <div className="inf-hero__art">
-            {CASTOR_3D.saludando && <img className="inf-hero__castor" src={CASTOR_3D.saludando} alt="El castor de Infraestructura, con casco y chaleco, saludando" />}
+            {temporadaActiva()
+              ? <img className="inf-hero__castor inf-hero__castor--fiestas" src={castorNavidad} alt="El castor de Infraestructura con gorro navideño, bufanda y una bengala, celebrando el fin de año" />
+              : CASTOR_3D.saludando && <img className="inf-hero__castor" src={CASTOR_3D.saludando} alt="El castor de Infraestructura, con casco y chaleco, saludando" />}
           </div>
         </div>
         <div className="inf-allies" aria-label="Gestión y Servicios, operador del proyecto">
@@ -230,6 +235,22 @@ export default function InfraestructuraPage() {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Cierre de año ---------- */}
+        <section className="inf-sec inf-cierre" id="inf-cierre" aria-labelledby="inf-cierre-t">
+          <div className="inf-wrap">
+            <div className="inf-head inf-head--center" data-reveal>
+              <p className="inf-eyebrow">Fin de año 2026</p>
+              <h2 id="inf-cierre-t">Así cerramos <em>en Infraestructura</em></h2>
+            </div>
+            <div className="inf-cierre__escena" data-reveal>
+              <div className="inf-cierre__video">
+                <VideoPlayer src={VIDEO_CIERRE.src} poster={VIDEO_CIERRE.poster} titulo="Así cerramos en Infraestructura" />
+              </div>
+              <img className="inf-cierre__castor" src={castorNavidad} alt="El castor de Infraestructura con gorro navideño, bufanda y una bengala, celebrando el cierre de año" width="232" height="331" loading="lazy" />
             </div>
           </div>
         </section>

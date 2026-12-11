@@ -1459,3 +1459,6 @@
     max-width: 340px;
   }
 }
+
+/* Pareja festiva en el encabezado (temporada de fin de año) */
+.qe-hero__char--fiestas { height: clamp(300px, 34vw, 440px); }

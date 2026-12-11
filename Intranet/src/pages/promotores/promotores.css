@@ -312,3 +312,6 @@
   .mcb [data-reveal='left'], .mcb [data-reveal='right'] { transform: none; }
 }
 @media (max-width: 640px) { .mcb-allies { gap: 14px; padding: 10px 16px; } .mcb-allies__gys { height: 36px; } .mcb-allies__alc { height: 60px; } }
+
+/* Bella festiva en el encabezado (temporada de fin de año) */
+.mcb-hero__bella--fiestas { width: auto; max-width: 82%; max-height: 420px; }

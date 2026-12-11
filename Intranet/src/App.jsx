@@ -12,6 +12,8 @@ import Comunicados from './components/Comunicados.jsx'
 import SocialSection from './components/SocialSection.jsx'
 import NotFound from './pages/estados/NotFound.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { AdornosTemporada, BannerFiestas, CastorFiestas } from './components/Temporada.jsx'
+import CierreInfraestructura from './components/CierreInfraestructura.jsx'
 import './App.css'
 
 /* Cada sección se descarga solo cuando se abre: la portada carga mucho más rápido. */
@@ -78,6 +80,7 @@ function Home() {
       <Header />
 
       <main className="main" id="inicio">
+        <BannerFiestas />
         <Hero />
         {/* La tarjeta de cumpleaños flota a la derecha y el resto del contenido se acomoda a su lado, sin huecos. */}
         <div className="home-flow">
@@ -143,6 +146,9 @@ export default function App() {
   return (
     <div className={`app app--nav-${navLayout}`}>
       <a className="skip-link" href="#inicio" onClick={saltar}>Saltar al contenido</a>
+      <AdornosTemporada />
+      <CastorFiestas />
+      <CierreInfraestructura />
       <Sidebar layout={navLayout} onLayoutChange={setNavLayout} activeId={activeId} />
 
       <div className="shell">

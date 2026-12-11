@@ -30,6 +30,8 @@ import logoCorpo from '../../assets/CORPOQUINDIO/logo_corpo_quindio.png'
 import aliados from '../../assets/CORPOQUINDIO/marcas_aliadas.png'
 import personajeSaluda from '../../assets/CORPOQUINDIO/persona_publicitario.png'
 import personajeSenala from '../../assets/CORPOQUINDIO/personaje_publicitario2.png'
+import parejaFestiva from '../../assets/CORPOQUINDIO/pareja-festiva.webp'
+import { temporadaActiva } from '../../data/campanas.js'
 import './corpoquindio.css'
 
 export default function CorpoquindioPage() {
@@ -93,7 +95,9 @@ export default function CorpoquindioPage() {
             <div className="qe-hero__art" data-reveal>
               <span className="qe-hero__disc" aria-hidden="true" />
               <span className="qe-hero__ring" aria-hidden="true" />
-              <img src={personajeSaluda} alt="" className="qe-hero__char" />
+              {temporadaActiva()
+                ? <img src={parejaFestiva} alt="Pareja de emprendedores con gorros festivos y sombreros de acebo" className="qe-hero__char qe-hero__char--fiestas" />
+                : <img src={personajeSaluda} alt="" className="qe-hero__char" />}
             </div>
           </div>
 

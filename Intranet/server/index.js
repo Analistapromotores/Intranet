@@ -542,7 +542,7 @@ api.post('/admin/import', requireAuth, async (req, res) => {
 })
 
 app.use('/api', api)
-app.use('/api', solicitudesRouter({ requireAuth }))
+app.use('/api', solicitudesRouter({ requireAuth, requireAdmin }))
 app.use('/api', salasRouter({ sesionOpcional }))
 app.use('/api', noticiasRouter({ requireAuth, sesionOpcional }))
 app.use('/api', tiRouter({ requireAuth, requireTi }))

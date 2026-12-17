@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ESTADOS, TIPOS, formatoFecha, formatoPesos } from '../../../shared/solicitudes.js'
 import { api } from './api.js'
-import { Modal, PageHeader, StatusBadge } from './ui.jsx'
+import { Aprobaciones, Modal, PageHeader, StatusBadge } from './ui.jsx'
 import { IconDownload, IconList, IconLock, IconLogout, IconMail, IconRefresh, IconSearch } from './icons.jsx'
 
 const fechaCorta = (iso) => new Date(iso).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' })
@@ -146,7 +146,7 @@ function filas(s) {
   const v = (x) => (typeof x === 'number' && x > 999 ? formatoPesos(x) : /^\d{4}-\d{2}-\d{2}$/.test(String(x)) ? formatoFecha(x) : x)
   const out = []
   for (const [k, x] of Object.entries(d)) {
-    if (k === 'mensajeCorreo' || k === 'anexos' || k === 'cuerpo') continue
+    if (k === 'mensajeCorreo' || k === 'anexos' || k === 'cuerpo' || k === 'jefeArea') continue
     if (Array.isArray(x)) {
       const items = x.map((it) => (typeof it === 'object' ? Object.values(it).filter(Boolean).map(v).join(' · ') : it)).filter(Boolean)
       if (items.length) out.push([k, items.join(' | ')])
@@ -217,6 +217,8 @@ function Detalle({ s, onClose, onChange }) {
             <span>{s.correo.canal === 'hoja' ? 'Registro' : 'Correo'} {CORREO[s.correo.estado]?.[0].toLowerCase()} · {fechaCorta(s.correo.fecha)}{s.correo.detalle ? ` · ${s.correo.detalle}` : ''}</span>
           </p>
         )}
+
+        {s.aprobaciones && <><h3 className="sv-detail__h">Aprobaciones del permiso</h3><Aprobaciones items={s.aprobaciones} /></>}
 
         <div className="sv-detail__grid">
           <section>

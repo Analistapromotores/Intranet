@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useSession } from '../../lib/useSession.js'
 import AccesosRoles from './AccesosRoles.jsx'
+import AprobadoresPermisos from './AprobadoresPermisos.jsx'
 import './admin.css'
 import './accesos.css'
 
@@ -30,9 +31,10 @@ export default function AdminPage() {
   return (
     <div className="ad">
       <main className="ad-main">
-        <h1 className="ad-title">Control de accesos y roles</h1>
-        <p className="ad-muted ad-lead">Crea usuarios, asigna su rol y restablece contraseñas. Los roles son Gestor, TI y Administrador.</p>
+        <h1 className="ad-title">Administración</h1>
+        <p className="ad-muted ad-lead">Crea usuarios, asigna su rol y restablece contraseñas (Gestor, TI y Administrador). Más abajo defines quién aprueba los permisos.</p>
         <AccesosRoles yo={user} />
+        <AprobadoresPermisos />
       </main>
     </div>
   )

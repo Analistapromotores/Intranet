@@ -79,3 +79,7 @@
   .ad-me { width: 100%; }
   .ad-me .ad-btn { margin-left: auto; }
 }
+
+/* La tabla de usuarios hace scroll dentro de su tarjeta y no ensancha la página en celular. */
+.ac, .ac-table-card, .ad-main { min-width: 0; }
+.ac-scroll { position: relative; max-width: 100%; }

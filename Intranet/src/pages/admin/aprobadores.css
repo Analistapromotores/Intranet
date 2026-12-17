@@ -1,0 +1,16 @@
+/* Administración · aprobación de permisos */
+.ap-adm { display: grid; gap: 16px; margin-top: 24px; }
+.ap-adm__lista { display: grid; gap: 10px; }
+.ap-adm__cab, .ap-adm__fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 42px; gap: 12px; align-items: start; }
+.ap-adm__cab { font-size: 12.5px; font-weight: 700; letter-spacing: .3px; color: var(--ad-gray-500, #667085); text-transform: uppercase; }
+.ap-adm__fila .ui-field { margin: 0; }
+.ap-adm__fila .ad-btn { min-height: 42px; justify-content: center; }
+.ap-adm__mas { justify-self: start; }
+.ap-adm__gerencia { max-width: 520px; }
+.ap-adm__pie { display: flex; justify-content: flex-end; }
+@media (max-width: 720px) {
+  .ap-adm__cab { display: none; }
+  .ap-adm__fila { grid-template-columns: 1fr 42px; padding-bottom: 12px; border-bottom: 1px solid var(--ad-gray-100, #f2f4f7); }
+  .ap-adm__fila .ui-field:nth-child(2) { grid-column: 1; }
+  .ap-adm__fila .ad-btn { grid-column: 2; grid-row: 1; }
+}

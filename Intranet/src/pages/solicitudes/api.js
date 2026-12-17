@@ -1,10 +1,11 @@
 /* Cliente de la API de Solicitudes (server/solicitudes/routes.js). */
 
 export class ApiError extends Error {
-  constructor(message, status, fields) {
+  constructor(message, status, fields, data) {
     super(message)
     this.status = status
     this.fields = fields || {}
+    this.data = data
   }
 }
 
@@ -29,6 +30,7 @@ let configCache = null
 export const api = {
   config: () => (configCache ||= request('/solicitudes/config').catch((e) => { configCache = null; throw e })),
   enviar: (tipo, datos) => request(`/solicitudes/${tipo}`, { method: 'POST', body: datos }),
+  jefes: () => request('/solicitudes/jefes'),
   buscar: (dato) => request(`/solicitudes/consulta?dato=${encodeURIComponent(dato)}`),
   consultar: (numero, correo) => request(`/solicitudes/consulta?numero=${encodeURIComponent(numero)}&correo=${encodeURIComponent(correo)}`),
   mias: (correo, numeros) => request(`/solicitudes/mias?correo=${encodeURIComponent(correo)}&numeros=${encodeURIComponent(numeros.join(','))}`),

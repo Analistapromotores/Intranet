@@ -1,10 +1,10 @@
 /* Contenido de los correos: primero el mensaje que escribió el solicitante,
    luego un resumen automático para identificar la solicitud de un vistazo. */
 import { TIPOS, formatoFecha, formatoPesos } from '../../shared/solicitudes.js'
-import { MOTIVOS } from '../../shared/salas.js'
+import { MOTIVOS, etiquetaJefe } from '../../shared/salas.js'
 import { CASOS_INCAPACIDAD } from '../../shared/incapacidades.js'
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 export function resumen(sol) {
   const d = sol.datos
@@ -48,7 +48,7 @@ export function resumen(sol) {
       ['Hasta', `${formatoFecha(d.fechaFin)} ${d.horaFin || ''}`.trim()],
       ['Empresa usuaria', d.empresa],
       ['Colaboradores', (d.colaboradores || []).map((c) => `${c.nombre} (C.C. ${c.identificacion}) · ${c.cargo}`).join('\n')],
-      ['Jefe inmediato', d.jefe],
+      ['Jefe directo', etiquetaJefe(d)],
       ['Observaciones', d.observaciones || '—'],
       ['Anexos', adjuntos],
       ['Enlaces', enlaces],

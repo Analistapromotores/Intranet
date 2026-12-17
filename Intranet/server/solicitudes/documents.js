@@ -122,7 +122,7 @@ export async function ordenServicio(sol) {
 }
 
 export const GENERADORES = {
-  ausentismo: { fn: (sol) => excelAusentismo(sol.datos), nombre: (s) => `FT-OP-76 Ausentismo ${s.numero}.xlsx` },
+  ausentismo: { fn: (sol) => excelAusentismo(sol.datos, sol.aprobaciones), nombre: (s) => `FT-OP-76 Ausentismo ${s.numero}.xlsx` },
   informe_ingreso: { fn: informeIngreso, nombre: (s) => `FT-OP-10 Informe de Ingreso ${s.numero}.xlsx` },
   orden_servicio: { fn: ordenServicio, nombre: (s) => `FT-OP-03 Orden de Servicio ${s.numero}.xlsx` },
 }

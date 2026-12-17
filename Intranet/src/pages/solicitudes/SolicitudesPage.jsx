@@ -8,6 +8,7 @@ import GestionPage from './GestionPage.jsx'
 import SalasPage from './SalasPage.jsx'
 import AusentismoPage from './AusentismoPage.jsx'
 import IncapacidadesPage from './IncapacidadesPage.jsx'
+import AprobacionPage from './AprobacionPage.jsx'
 import { PageHeader } from './ui.jsx'
 import { FOTOS, MARCA } from './brand.js'
 import { IconArrowRight, IconCheckCircle, IconClipboard, IconCalendarPlus, IconClock, IconHeadset, IconMedical, IconUserClock, IconLaptop, IconList, IconLock, IconSearch, IconSend, IconUserCheck, IconUserSearch } from './icons.jsx'
@@ -30,7 +31,10 @@ export default function SolicitudesPage({ hash }) {
     case 'solicitudes-salas': return <SalasPage />
     case 'solicitudes-ausentismo': return <AusentismoPage />
     case 'solicitudes-incapacidades': return <IncapacidadesPage />
-    default: return <Inicio />
+    default:
+      /* Enlace personal de los correos de aprobación: #solicitudes-aprobar-<clave>-<aprobar|rechazar> */
+      if (hash.startsWith('solicitudes-aprobar-')) return <AprobacionPage hash={hash} />
+      return <Inicio />
   }
 }
 

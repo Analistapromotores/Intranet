@@ -7,7 +7,7 @@ import monograma from '../../assets/gys/GyS Logo(1).png'
 import banner from '../../assets/gys/unnamed.png'
 import equipoOficina from '../../assets/gys/trbajadoras_gys.png'
 import accidente from '../../assets/gys/unnamed (1).png'
-import { ALIANZAS, ASSETS, CANAL_YOUTUBE, CIFRAS, CONTACTO, FLUJO, FORMATS, QUALITY, SERVICIOS, SST, VIDEOS } from './data.js'
+import { ALIANZAS, ASSETS, CANAL_YOUTUBE, CIFRAS, CONTACTO, FLUJO, FONDOS_URL, FORMATS, QUALITY, SERVICIOS, SST, VIDEOS } from './data.js'
 import { projects } from '../../data/projects.js'
 import './gys.css'
 
@@ -30,6 +30,7 @@ const SECCIONES = [
   ['gys-servicios', 'Servicios'],
   ['gys-valores', 'Valores'],
   ['gys-formatos', 'Formatos'],
+  ['gys-fondos', 'Fondos'],
   ['gys-calidad', 'Calidad'],
   ['gys-sst', 'SST'],
   ['gys-videos', 'Videos'],
@@ -289,6 +290,36 @@ export default function GysPage() {
               </div>
             </div>
             <ul className="gy-docs">{FORMATS.map((x, i) => <Recurso key={x[0]} item={x} i={i} />)}</ul>
+          </div>
+        </section>
+
+        {/* ---------- Fondos corporativos ---------- */}
+        <section className="gy-sec" id="gys-fondos" aria-labelledby="gys-fondos-t">
+          <div className="gy-wrap gy-fondos" data-reveal>
+            <div className="gy-fondos__texto">
+              <p className="gy-eyebrow">Imagen corporativa</p>
+              <h2 id="gys-fondos-t">Fondos corporativos para tu computador.</h2>
+              <p className="gy-text">Lleva la marca de Gestión y Servicios en el escritorio de tu equipo. Abre la carpeta, descarga el fondo que prefieras y configúralo como fondo de pantalla.</p>
+              <ol className="gy-fondos__pasos">
+                <li>Abre la carpeta de fondos.</li>
+                <li>Descarga la imagen que más te guste.</li>
+                <li>Clic derecho sobre la imagen y «Establecer como fondo de escritorio».</li>
+              </ol>
+              <a className="gy-btn" href={FONDOS_URL} target="_blank" rel="noreferrer noopener">
+                Abrir carpeta de fondos <IconExternal width={16} height={16} />
+              </a>
+            </div>
+            <div className="gy-fondos__arte" aria-hidden="true">
+              <div className="gy-pantalla">
+                <div className="gy-pantalla__fondo">
+                  <img src={monograma} alt="" />
+                  <span className="gy-pantalla__icono gy-pantalla__icono--a" />
+                  <span className="gy-pantalla__icono gy-pantalla__icono--b" />
+                  <span className="gy-pantalla__barra" />
+                </div>
+              </div>
+              <div className="gy-pantalla__pie" />
+            </div>
           </div>
         </section>
 

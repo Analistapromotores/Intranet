@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ESTADOS, formatoPesos } from '../../../shared/solicitudes.js'
 import { fieldId, getPath } from './form.js'
-import { IconAlert, IconCheck, IconEraser, IconX } from './icons.jsx'
+import { IconAlert, IconCheck, IconCheckCircle, IconClock, IconEraser, IconX, IconXCircle } from './icons.jsx'
+import './aprobacion.css'
 import { MARCA } from './brand.js'
 
 /* ---------- Estructura de página ---------- */
@@ -44,6 +45,23 @@ export function PageHeader({ crumbs, eyebrow, title, lead, icon: Icon, tone = 'b
         </div>
       </div>
     </header>
+  )
+}
+
+/* Quién ya aprobó o rechazó un permiso (jefe directo y gerencia). */
+export function Aprobaciones({ items }) {
+  if (!items?.length) return null
+  const ETQ = { pendiente: 'Pendiente', aprobada: 'Aprobado', rechazada: 'Rechazado' }
+  const fecha = (iso) => new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+  return (
+    <ul className="ap-estado ap-estado--lista" aria-label="Aprobaciones del permiso">
+      {items.map((a) => (
+        <li key={a.rol} className={`ap-estado--${a.estado}`}>
+          {a.estado === 'aprobada' ? <IconCheckCircle width={22} height={22} /> : a.estado === 'rechazada' ? <IconXCircle width={22} height={22} /> : <IconClock width={22} height={22} />}
+          <div><b>{a.etiqueta}{a.area ? ` · ${a.area}` : ''}</b><span>{ETQ[a.estado]}{a.fecha ? ` · ${fecha(a.fecha)}` : ''}</span>{a.comentario && <em>«{a.comentario}»</em>}</div>
+        </li>
+      ))}
+    </ul>
   )
 }
 

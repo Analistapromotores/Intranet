@@ -63,6 +63,21 @@ export const MOTIVOS = [
 ]
 export const MAX_COLABORADORES = 5
 
+/* Jefe directo que autoriza el permiso. Cada opción tiene su propio correo (solo en el servidor, ver config.js);
+   la gerencia también debe aprobar. El formulario solo muestra el nombre del área. */
+export const JEFES = [
+  ['infraestructura', 'Infraestructura'],
+  ['contabilidad', 'Contabilidad'],
+  ['promotores', 'Promotores'],
+  ['gys', 'Gerencia GyS'],
+]
+/* «Otro»: quien solicita escribe el nombre y el correo corporativo de su jefe (el correo debe ser de la empresa). */
+export const JEFE_OTRO = 'otro'
+export const DOMINIO_CORREO = '@gestionyservicios.com.co'
+export const esCorreoEmpresa = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(c || '').trim()) && String(c).trim().toLowerCase().endsWith(DOMINIO_CORREO)
+/* Nombre del jefe para mostrar. En el servidor se guarda ya resuelto en d.jefe (el administrador puede renombrar las áreas). */
+export const etiquetaJefe = (d) => (d?.jefeArea === JEFE_OTRO ? String(d.jefeOtroNombre || '').trim() : d?.jefe || JEFES.find(([k]) => k === d?.jefeArea)?.[1] || '')
+
 export function validarAusentismo(d) {
   const e = {}
   if (!FECHA.test(t(d.fechaSolicitud))) e.fechaSolicitud = 'Elige la fecha de solicitud.'
@@ -89,6 +104,11 @@ export function validarAusentismo(d) {
     if (!t(c.cargo)) e[`colaboradores.${i}.cargo`] = 'Escribe el cargo.'
   })
   if (t(d.observaciones).length > 400) e.observaciones = 'Máximo 400 caracteres.'
-  if (!t(d.jefe)) e.jefe = 'Escribe el nombre del jefe inmediato.'
+  if (!t(d.jefeArea) || t(d.jefeArea).length > 40) e.jefeArea = 'Elige quién es tu jefe directo.'
+  else if (d.jefeArea === JEFE_OTRO) {
+    if (t(d.jefeOtroNombre).length < 3) e.jefeOtroNombre = 'Escribe el nombre de tu jefe.'
+    else if (t(d.jefeOtroNombre).length > 80) e.jefeOtroNombre = 'Máximo 80 caracteres.'
+    if (!esCorreoEmpresa(d.jefeOtroCorreo)) e.jefeOtroCorreo = `Escribe su correo corporativo (termina en ${DOMINIO_CORREO}).`
+  }
   return e
 }

@@ -17,6 +17,8 @@ export const FORMATS = [
   ['Hoja membrete GYS (Word)', 'https://docs.google.com/document/d/1wuqsH5VI3a_b2iHc1uSs-KCprGd0inJL/edit'],
   ['Hoja membrete de contrato GYS', 'https://docs.google.com/document/d/1Y5Y05773cfJiTJgXwbqS89Ed9dUeswspYH1ojb0XZ5c/edit'],
 ]
+/* Carpeta de Drive con los fondos de pantalla corporativos para los computadores. */
+export const FONDOS_URL = 'https://drive.google.com/drive/folders/1I1HXqKGOyHEs-nohJKQDYuCzF4m0H3Y1?usp=drive_link'
 export const QUALITY = [
   ['Política de calidad', 'https://drive.google.com/file/d/1gOaA7Dmdnl71WIIUNmiKmG4QLJar6mVX/view'], ['Objetivos de calidad', 'https://drive.google.com/file/d/1k-vxrcrFjG5cvwZz_RnxXSCuU7gKSeHl/view'], ['Alcance del SGC', 'https://drive.google.com/file/d/1Hd7CxuaJ3OhTDiC2wbAXuCVcwgZyf4hn/view'], ['Diseño y ajuste de procesos', 'https://drive.google.com/file/d/18VuCU_IMDVLkstAsgnHQ8-D_nIIx_E4d/view'], ['Mejoramiento continuo', 'https://drive.google.com/file/d/11kwHyZMZOnfVP-rmlYY0ZjHtX8myCL-E/view'], ['Salidas no conformes', 'https://drive.google.com/file/d/1Eo1tEsPbT6KsreM_UJPKqXaItIDQJpym/view'],
 ]

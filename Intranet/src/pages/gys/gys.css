@@ -265,3 +265,20 @@
 .gy-mapa__head .gy-text { margin: 0; max-width: 60ch; }
 .gy-mapa__marco { width: 100%; max-width: 1040px; margin: 0 auto; aspect-ratio: 3 / 2; border: 1px solid #dfe6f1; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(16, 42, 86, .08); overflow: hidden; }
 .gy-mapa__marco iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* ---------- Fondos corporativos ---------- */
+.gy-fondos { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.gy-fondos__texto h2 { margin: 6px 0 12px; }
+.gy-fondos__pasos { margin: 16px 0 22px; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 10px; }
+.gy-fondos__pasos li { counter-increment: paso; display: flex; align-items: center; gap: 12px; font-size: 14.5px; color: var(--gy-ink); }
+.gy-fondos__pasos li::before { content: counter(paso); display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--gy-blue-soft); color: var(--gy-blue); font-weight: 800; font-size: 13px; }
+.gy-fondos__arte { display: grid; justify-items: center; }
+.gy-pantalla { width: min(100%, 420px); aspect-ratio: 16 / 10; padding: 10px; border-radius: 16px 16px 6px 6px; background: #1a2233; box-shadow: 0 24px 50px rgba(23, 63, 138, .25); }
+.gy-pantalla__fondo { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 8px; background: radial-gradient(circle at 78% 20%, rgba(255, 255, 255, .22), transparent 45%), linear-gradient(135deg, var(--gy-blue) 0%, var(--gy-blue-bright) 55%, var(--gy-red) 135%); }
+.gy-pantalla__fondo img { position: absolute; left: 50%; top: 46%; width: 34%; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .3)); }
+.gy-pantalla__icono { position: absolute; left: 8%; width: 7%; aspect-ratio: 1; border-radius: 22%; background: rgba(255, 255, 255, .85); }
+.gy-pantalla__icono--a { top: 12%; }
+.gy-pantalla__icono--b { top: 30%; opacity: .6; }
+.gy-pantalla__barra { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: rgba(8, 20, 48, .55); }
+.gy-pantalla__pie { width: 46%; height: 12px; border-radius: 0 0 12px 12px; background: linear-gradient(#cfd5e1, #aab3c4); }
+@media (max-width: 860px) { .gy-fondos { grid-template-columns: 1fr; } .gy-fondos__arte { order: -1; } }

@@ -6,7 +6,8 @@ import path from 'node:path'
 import { ROOT } from '../config.js'
 import { dataPath, readJson, update } from '../store.js'
 import { limitador } from '../seguridad.js'
-import { MAX_COLABORADORES, MOTIVOS, SALAS, minutos, seCruzan, validarAusentismo, validarEvento, validarReserva } from '../../shared/salas.js'
+import { leerAprobadores, resolverJefe } from '../solicitudes/aprobadores.js'
+import { MAX_COLABORADORES, MOTIVOS, etiquetaJefe, SALAS, minutos, seCruzan, validarAusentismo, validarEvento, validarReserva } from '../../shared/salas.js'
 
 const FILE = dataPath('reservas.json')
 
@@ -54,7 +55,11 @@ const fechaExcel = (iso) => {
 }
 const fechaTexto = (iso) => { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}` }
 
-export async function excelAusentismo(d) {
+/* Líneas «Aprobado por …» para la firma del formato. */
+const fechaHora = (iso) => new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' })
+const lineasAprobacion = (aprobaciones = []) => aprobaciones.map((a) => `${a.etiqueta}: ${a.estado === 'aprobada' ? 'APROBADO' : a.estado === 'rechazada' ? 'RECHAZADO' : 'Pendiente'}${a.fecha ? ` · ${fechaHora(a.fecha)}` : ''} · ${a.correo}`)
+
+export async function excelAusentismo(d, aprobaciones = []) {
   const wb = new ExcelJS.Workbook()
   await wb.xlsx.readFile(path.join(ROOT, 'server', 'templates', 'ausentismo.xlsx'))
   const ws = wb.worksheets[0]
@@ -85,7 +90,11 @@ export async function excelAusentismo(d) {
       /* K: firma del colaborador, se firma a mano al imprimir. */
     })
     set('A', 22, d.observaciones || '')
-    set('A', 26, d.jefe) /* H26: Talento Humano queda en blanco para su firma. */
+    /* A26: jefe directo y, si ya decidieron, quién aprobó (jefe directo y gerencia). H26: Talento Humano queda en blanco para su firma. */
+    const celdaJefe = ws.getCell(`A${26 + o}`)
+    celdaJefe.value = [etiquetaJefe(d) && `Área: ${etiquetaJefe(d)}`, ...lineasAprobacion(aprobaciones)].filter(Boolean).join('\n')
+    celdaJefe.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+    celdaJefe.font = { ...(celdaJefe.font || {}), size: 9 }
   }
   return Buffer.from(await wb.xlsx.writeBuffer())
 }
@@ -203,10 +212,12 @@ export function salasRouter({ sesionOpcional }) {
       empresa: limpio(b.empresa, 120),
       colaboradores: (Array.isArray(b.colaboradores) ? b.colaboradores : []).slice(0, MAX_COLABORADORES + 1).map((c) => ({ nombre: limpio(c?.nombre, 90), identificacion: limpio(c?.identificacion, 20), cargo: limpio(c?.cargo, 60) })),
       observaciones: limpio(b.observaciones, 400),
-      jefe: limpio(b.jefe, 90),
+      jefeArea: limpio(b.jefeArea, 40),
+      ...(b.jefeArea === 'otro' ? { jefeOtroNombre: limpio(b.jefeOtroNombre, 80), jefeOtroCorreo: limpio(b.jefeOtroCorreo, 120) } : {}),
     }
     const errores = validarAusentismo(d)
     if (Object.keys(errores).length) return res.status(400).json({ error: 'Revisa los campos marcados.', fields: errores })
+    d.jefe = resolverJefe(d, await leerAprobadores())
     const buffer = await excelAusentismo(d)
     const motivo = MOTIVOS.find(([k]) => k === d.motivo)[1]
     const nombre = `FT-OP-76 Ausentismo ${motivo} ${fechaTexto(d.fechaInicio).replace(/\//g, '-')}.xlsx`

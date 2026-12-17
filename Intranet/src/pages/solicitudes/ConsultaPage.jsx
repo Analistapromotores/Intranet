@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ESTADOS } from '../../../shared/solicitudes.js'
 import { api } from './api.js'
 import { misSolicitudes } from './form.js'
-import { PageHeader, StatusBadge } from './ui.jsx'
+import { Aprobaciones, PageHeader, StatusBadge } from './ui.jsx'
 import { IconArrowRight, IconList, IconSearch } from './icons.jsx'
 
 const fechaLarga = (iso) => new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
@@ -24,6 +24,7 @@ export function SolicitudCard({ s, abierta = false }) {
       </button>
       {open && (
         <div className="sv-req__body">
+          <Aprobaciones items={s.aprobaciones} />
           <ol className="sv-timeline">
             {s.historial.map((h, i) => (
               <li key={i} className={`sv-timeline__item sv-tone--${ESTADOS[h.estado]?.tono || 'gris'}`}>

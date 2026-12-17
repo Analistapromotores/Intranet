@@ -110,6 +110,9 @@ export function Enviado({ resultado, volverHref = '#solicitudes', volverTexto = 
           <div><dt>Estado</dt><dd><StatusBadge estado={resultado.estado} /></dd></div>
         </dl>
       </div>
+      {resultado.aprobaciones?.length > 0 && (
+        <p className="sv-callout sv-callout--info"><IconClock width={20} height={20} /> <span>El permiso queda pendiente de aprobación de: <b>{resultado.aprobaciones.map((a) => a.etiqueta).join(' y ')}</b>. Cuando decidan te avisaremos por correo y verás el resultado en «Mis solicitudes».</span></p>
+      )}
       {resultado.aviso && <p className="sv-callout sv-callout--warn"><IconAlert width={20} height={20} /> <span>{resultado.aviso}</span></p>}
       {resultado.correo?.estado === 'error' && (
         <p className="sv-callout sv-callout--error"><IconAlert width={20} height={20} /> <span>La solicitud quedó registrada, pero el correo no se pudo enviar. El equipo de gestión lo reenviará.</span></p>

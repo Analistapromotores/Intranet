@@ -1,6 +1,6 @@
 import { cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MAX_COLABORADORES, MOTIVOS, validarAusentismo } from '../../../shared/salas.js'
+import { DOMINIO_CORREO, JEFES, JEFE_OTRO, MAX_COLABORADORES, MOTIVOS, validarAusentismo } from '../../../shared/salas.js'
 import { hoyISO, validar } from '../../../shared/solicitudes.js'
 import { ApiError, api } from './api.js'
 import { recordarSolicitud } from './form.js'
@@ -18,7 +18,7 @@ const nuevo = () => ({
   fechaSolicitud: hoyISO(), motivo: '', descripcion: '', soporte: '',
   fechaInicio: '', horaInicio: '', fechaFin: '', horaFin: '',
   empresa: 'Gestión y Servicios', colaboradores: [{ nombre: '', identificacion: '', cargo: '' }],
-  observaciones: '', jefe: '',
+  observaciones: '', jefeArea: '', jefeOtroNombre: '', jefeOtroCorreo: '',
   solicitanteNombre: '', correo: '', anexos: [], enlaces: [],
 })
 const leer = () => { try { return { ...nuevo(), ...JSON.parse(localStorage.getItem(CLAVE) || '{}'), fechaSolicitud: hoyISO(), anexos: [] } } catch { return nuevo() } }
@@ -31,6 +31,10 @@ export default function AusentismoPage() {
   const [vista, setVista] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  /* Áreas con su jefe directo: las gestiona el administrador; si no hay conexión se usan las de siempre. */
+  const [jefes, setJefes] = useState(() => JEFES.map(([id, nombre]) => ({ id, nombre })))
+  useEffect(() => { api.jefes().then((r) => { if (r.jefes?.length) setJefes(r.jefes) }).catch(() => {}) }, [])
+  const nombreJefe = d.jefeArea === JEFE_OTRO ? d.jefeOtroNombre : jefes.find((j) => j.id === d.jefeArea)?.nombre || ''
   const errores = useMemo(() => validar('ausentismo', d), [d])
   const erroresFormato = useMemo(() => validarAusentismo(d), [d])
   const hayErrores = Object.keys(erroresFormato).length > 0
@@ -195,14 +199,28 @@ export default function AusentismoPage() {
             )}
           </Section>
 
-          <Section number="5" title="Observaciones y autorización">
+          <Section number="5" title="Observaciones y autorización" description="Al enviar la solicitud, tu jefe directo y la gerencia reciben un correo para aprobar o rechazar el permiso. Ambos deben aprobarlo.">
             <div className="sv-grid">
               <Campo label="Observaciones" error={err('observaciones')} optional full>
                 <textarea className="sv-input sv-textarea" rows={3} maxLength={400} value={d.observaciones} onChange={(e) => set('observaciones', e.target.value)} />
               </Campo>
-              <Campo label="Jefe inmediato" error={err('jefe')}>
-                <input className="sv-input" value={d.jefe} onChange={(e) => set('jefe', e.target.value)} onBlur={() => toque('jefe')} placeholder="Nombre de quien autoriza" />
+              <Campo label="Jefe directo" error={err('jefeArea')}>
+                <select className="sv-input sv-select" value={d.jefeArea} onChange={(e) => set('jefeArea', e.target.value)} onBlur={() => toque('jefeArea')}>
+                  <option value="">Selecciona tu área</option>
+                  {jefes.map((j) => <option key={j.id} value={j.id}>{j.nombre}</option>)}
+                  <option value={JEFE_OTRO}>Otro</option>
+                </select>
               </Campo>
+              {d.jefeArea === JEFE_OTRO && (
+                <>
+                  <Campo label="Nombre de tu jefe directo" error={err('jefeOtroNombre')}>
+                    <input className="sv-input" value={d.jefeOtroNombre} maxLength={80} onChange={(e) => set('jefeOtroNombre', e.target.value)} onBlur={() => toque('jefeOtroNombre')} placeholder="Nombres y apellidos" />
+                  </Campo>
+                  <Campo label="Correo corporativo de tu jefe" error={err('jefeOtroCorreo')}>
+                    <input className="sv-input" type="email" inputMode="email" autoCapitalize="none" value={d.jefeOtroCorreo} maxLength={120} onChange={(e) => set('jefeOtroCorreo', e.target.value)} onBlur={() => toque('jefeOtroCorreo')} placeholder={`nombre${DOMINIO_CORREO}`} />
+                  </Campo>
+                </>
+              )}
               <div className="sv-field">
                 <span className="sv-label">Talento Humano</span>
                 <p className="sv-locked">Queda en blanco para su firma.</p>
@@ -243,7 +261,7 @@ export default function AusentismoPage() {
       </div>
       )}
 
-      {vista && <Vista d={d} onClose={() => setVista(false)} onDescargar={descargar} busy={busy} />}
+      {vista && <Vista d={d} jefe={nombreJefe} onClose={() => setVista(false)} onDescargar={descargar} busy={busy} />}
     </div>
   )
 }
@@ -266,7 +284,7 @@ function Campo({ label, error, optional, full, children }) {
 }
 
 /* Réplica del formato FT-OP-76 para ver, imprimir o guardar como PDF (una sola copia). */
-function Formato({ d }) {
+function Formato({ d, jefe }) {
   const filas = Array.from({ length: MAX_COLABORADORES }, (_, i) => d.colaboradores[i] || null)
   const X = (k) => (d.motivo === k ? 'X' : '')
   return (
@@ -315,7 +333,7 @@ function Formato({ d }) {
       <div className="fo-sec">IV. FIRMAS AUTORIZACIÓN</div>
       <table className="fo-grid fo-signs">
         <tbody>
-          <tr><td>{d.jefe}</td><td /></tr>
+          <tr><td>{jefe}</td><td /></tr>
           <tr><th>Jefe inmediato</th><th>Talento Humano</th></tr>
         </tbody>
       </table>
@@ -323,7 +341,7 @@ function Formato({ d }) {
   )
 }
 
-function Vista({ d, onClose, onDescargar, busy }) {
+function Vista({ d, jefe, onClose, onDescargar, busy }) {
   const ref = useRef(null)
   useEffect(() => {
     const dlg = ref.current
@@ -344,7 +362,7 @@ function Vista({ d, onClose, onDescargar, busy }) {
       </header>
       <p className="au-preview__hint">Para obtener el PDF, en la ventana de impresión elige <b>Guardar como PDF</b> como destino.</p>
       <div className="au-sheet" id="au-sheet">
-        <Formato d={d} />
+        <Formato d={d} jefe={jefe} />
       </div>
     </dialog>
     </div>,

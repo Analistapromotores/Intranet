@@ -40,4 +40,22 @@ export function destinatario(tipo) {
   return MAIL.produccion
 }
 
+/* Permisos (ausentismo): los aprueba el jefe directo que elige quien solicita y, además, la gerencia.
+   Cada uno recibe un correo con los botones Aprobar / Rechazar. Las claves coinciden con JEFES de shared/salas.js. */
+export const APROBADORES = {
+  jefes: {
+    infraestructura: process.env.EMAIL_JEFE_INFRAESTRUCTURA || 'directorinfraestructura@gestionyservicios.com.co',
+    contabilidad: process.env.EMAIL_JEFE_CONTABILIDAD || 'jefeinanciera@gestionyservicios.com.co',
+    promotores: process.env.EMAIL_JEFE_PROMOTORES || 'directorpromotores@gestionyservicios.com.co',
+    gys: process.env.EMAIL_JEFE_GYS || 'gerenciaadmin@gestionyservicios.com.co',
+  },
+  gerencia: process.env.EMAIL_GERENCIA || 'gerenciaadmin@gestionyservicios.com.co',
+}
+
+/* Dirección pública de la intranet: se usa en los enlaces de los correos de aprobación. */
+export const URL_PUBLICA = String(process.env.PUBLIC_URL || 'https://intranet.gestionyservicios.com.co').replace(/\/+$/, '')
+
+/* En modo pruebas ningún correo sale a una persona real: todo va al buzón de pruebas. */
+export const divertir = (correo) => (MAIL.modo === 'produccion' ? correo : MAIL.pruebas)
+
 export const URL_GLPI = process.env.URL_GLPI || 'https://glpi.gestionyservicios.com.co/'

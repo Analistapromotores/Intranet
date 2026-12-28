@@ -1,11 +1,15 @@
 import { Fragment, useState } from 'react'
 import { navItems } from '../data/navItems.js'
+import { menuDeRol, itemActivo, inicioDeRol } from '../data/navRoles.js'
+import { fijarVistaPublica, useVistaPublica } from '../lib/vista.js'
 import {
   IconMenu,
   IconClose,
   IconDockLeft,
   IconDockTop,
   IconExternal,
+  IconHome,
+  IconUsers,
 } from './Icons.jsx'
 import SessionBox from './SessionBox.jsx'
 import { useSession } from '../lib/useSession.js'
@@ -18,9 +22,27 @@ function ubicarAviso(e) {
   li.style.setProperty('--fy', `${r.bottom}px`)
 }
 
-export default function Sidebar({ layout, onLayoutChange, activeId = 'inicio' }) {
+export default function Sidebar({ layout, onLayoutChange, activeId = 'inicio', hash = '' }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const user = useSession()
+  const vistaPublica = useVistaPublica()
+  /* Con sesión (y sin «ver como usuario público») el menú es el del rol; si no, el de cualquier visitante. */
+  const modoRol = Boolean(user) && !vistaPublica
+  const activoRol = modoRol ? itemActivo(user.role, hash)?.id : null
+  const items = modoRol
+    ? menuDeRol(user.role)
+    : navItems.filter((item) => item.menu !== false && !item.roles)
+
+  const verComoPublico = () => {
+    fijarVistaPublica(true)
+    setMobileOpen(false)
+    window.location.hash = 'inicio'
+  }
+  const volverAMiPanel = () => {
+    fijarVistaPublica(false)
+    setMobileOpen(false)
+    window.location.hash = inicioDeRol(user.role)
+  }
 
   const isSide = layout === 'side'
 
@@ -55,7 +77,15 @@ export default function Sidebar({ layout, onLayoutChange, activeId = 'inicio' })
 
           <nav className="side__nav">
             <ul className="side__list">
-              {navItems.filter((item) => item.menu !== false && (!item.roles || item.roles.includes(user?.role))).map(({ id, label, href, Icon, external, plataforma, grupo }, i, lista) => (
+              {user && !modoRol && (
+                <li className="side__item side__item--vista">
+                  <button type="button" className="side__link side__link--vista" onClick={volverAMiPanel}>
+                    <IconUsers className="side__icon" width={19} height={19} />
+                    <span className="side__label">Volver a mi panel</span>
+                  </button>
+                </li>
+              )}
+              {items.map(({ id, label, href, Icon, external, plataforma, grupo }, i, lista) => (
                 <Fragment key={id}>
                 {grupo && grupo !== lista[i - 1]?.grupo && <li className="side__group" role="presentation">{grupo}</li>}
                 <li
@@ -65,8 +95,8 @@ export default function Sidebar({ layout, onLayoutChange, activeId = 'inicio' })
                 >
                   <a
                     href={href}
-                    className={`side__link ${activeId === id ? 'is-active' : ''}`}
-                    aria-current={activeId === id ? 'page' : undefined}
+                    className={`side__link ${(modoRol ? activoRol : activeId) === id ? 'is-active' : ''}`}
+                    aria-current={(modoRol ? activoRol : activeId) === id ? 'page' : undefined}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noreferrer' : undefined}
                     onClick={() => setMobileOpen(false)}
@@ -95,6 +125,14 @@ export default function Sidebar({ layout, onLayoutChange, activeId = 'inicio' })
                 </li>
                 </Fragment>
               ))}
+              {modoRol && (
+                <li className="side__item side__item--vista">
+                  <button type="button" className="side__link side__link--vista" onClick={verComoPublico}>
+                    <IconHome className="side__icon" width={19} height={19} />
+                    <span className="side__label">Ver como usuario público</span>
+                  </button>
+                </li>
+              )}
             </ul>
           </nav>
 

@@ -7,6 +7,7 @@ export const REDES = {
   facebook: { nombre: 'Facebook', color: '#1877f2', ejemplo: 'https://www.facebook.com/…/posts/…' },
   linkedin: { nombre: 'LinkedIn', color: '#0a66c2', ejemplo: 'https://www.linkedin.com/posts/…-activity-…' },
   youtube: { nombre: 'YouTube', color: '#e51d2a', ejemplo: 'https://www.youtube.com/watch?v=…' },
+  tiktok: { nombre: 'TikTok', color: '#111111', ejemplo: 'https://www.tiktok.com/@usuario/video/…' },
 }
 export const ORDEN_REDES = Object.keys(REDES)
 

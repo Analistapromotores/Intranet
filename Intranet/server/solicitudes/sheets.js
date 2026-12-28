@@ -40,12 +40,22 @@ export const LIBRO_PRESTAMOS = {
 }
 export const hojaPrestamosActiva = Boolean(cuenta)
 
-let token = { valor: '', vence: 0 }
-async function accessToken() {
-  if (token.valor && Date.now() < token.vence - 60_000) return token.valor
+/* Un token por permiso (Sheets, o Drive solo lectura para las fotos de cumpleaños). */
+const tokens = new Map()
+export const cuentaGoogleActiva = Boolean(cuenta)
+export async function tokenGoogle(scope = SCOPE) {
+  return accessToken(scope)
+}
+export function olvidarTokenGoogle(scope = SCOPE) {
+  tokens.delete(scope)
+}
+async function accessToken(scope = SCOPE) {
+  if (!cuenta) throw new Error('Falta GOOGLE_SERVICE_ACCOUNT_JSON en el servidor.')
+  const guardado = tokens.get(scope)
+  if (guardado && Date.now() < guardado.vence - 60_000) return guardado.valor
   const ahora = Math.floor(Date.now() / 1000)
   const cabecera = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
-  const cuerpo = b64u(JSON.stringify({ iss: cuenta.email, scope: SCOPE, aud: TOKEN_URL, iat: ahora, exp: ahora + 3600 }))
+  const cuerpo = b64u(JSON.stringify({ iss: cuenta.email, scope, aud: TOKEN_URL, iat: ahora, exp: ahora + 3600 }))
   const firma = crypto.createSign('RSA-SHA256').update(`${cabecera}.${cuerpo}`).sign(cuenta.clave).toString('base64url')
   const r = await fetch(process.env.SHEETS_TOKEN_URL || TOKEN_URL, {
     method: 'POST',
@@ -58,8 +68,9 @@ async function accessToken() {
     console.error(`[hoja] token: ${d.error || r.status} ${d.error_description || ''}`)
     throw new Error(`No se pudo autenticar con Google (${d.error || r.status}).`)
   }
-  token = { valor: d.access_token, vence: Date.now() + (d.expires_in || 3600) * 1000 }
-  return token.valor
+  const nuevo = { valor: d.access_token, vence: Date.now() + (d.expires_in || 3600) * 1000 }
+  tokens.set(scope, nuevo)
+  return nuevo.valor
 }
 
 async function llamar(ruta, { method = 'GET', cuerpo, libro = hojaId } = {}) {
@@ -72,7 +83,7 @@ async function llamar(ruta, { method = 'GET', cuerpo, libro = hojaId } = {}) {
   })
   const d = await r.json().catch(() => ({}))
   if (!r.ok) {
-    if (r.status === 401) token = { valor: '', vence: 0 }
+    if (r.status === 401) tokens.delete(SCOPE)
     console.error(`[hoja] ${method} ${ruta.split('?')[0]}: ${r.status} ${d.error?.message || ''}`)
     const e = new Error(
       r.status === 403 || r.status === 404
@@ -213,4 +224,97 @@ export function registrarPrestamo(r) {
     }
     return { pestana: titulo, fila: primera, filas: filas.length }
   })
+}
+
+/* ---------- Matriz de seguimiento de incapacidades y licencias (FT-OP-35) ----------
+   Libro de la persona que lleva las incapacidades. Cada pestaña es un año («AÑO 2026»); la hoja ya trae filas numeradas
+   y con fórmulas debajo de la última incapacidad, así que solo se llenan las celdas pedidas de la primera fila libre
+   (sin tocar el resto) y el formato de la hoja se conserva tal cual.
+   SHEET_ID_INCAPACIDADES / SHEET_GID_INCAPACIDADES cambian el libro sin tocar el código (por defecto, el libro de pruebas). */
+export const LIBRO_INCAPACIDADES = {
+  id: idDeHoja(process.env.SHEET_ID_INCAPACIDADES) || '112LtwHhFwrhzSdmNQXHzzw7r_T_uCcvmwlAkHtROM50',
+  gid: Number(process.env.SHEET_GID_INCAPACIDADES || 1044008309),
+}
+export const matrizIncapacidadesActiva = Boolean(cuenta)
+const MESES_HOJA = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+export const EMPRESA_USUARIA = 'GESTION Y SERVICIOS ADMIN'
+export const ARL_FIJA = 'ARL SEGUROS BOLIVAR'
+/* Tipo de IT de la matriz según el caso del formulario: EG = general y tránsito, AT = laboral, MA = maternidad y paternidad. */
+export const TIPO_IT = { general: 'EG-A', transito: 'EG-A', laboral: 'AT-A', maternidad: 'MA-A', paternidad: 'MA-A' }
+
+let epsCache = { lista: null, vence: 0 }
+/* EPS que acepta la hoja (lista «DATOS BASICOS», B2:B20), guardada una hora. Devuelve null si no se pudo leer. */
+export async function listarEps() {
+  if (epsCache.lista && Date.now() < epsCache.vence) return epsCache.lista
+  try {
+    const { values = [] } = await llamar(`/values/${rango('DATOS BASICOS', 'B2:B40')}`, { libro: LIBRO_INCAPACIDADES.id })
+    const lista = values.map((f) => String(f[0] ?? '').trim()).filter(Boolean)
+    if (lista.length) epsCache = { lista, vence: Date.now() + 3600e3 }
+    return lista.length ? lista : null
+  } catch (e) {
+    console.warn('[hoja] no se pudo leer la lista de EPS:', e.message)
+    return epsCache.lista
+  }
+}
+
+/* r: { cedula, nombre, caso, eps, fecha (ISO) }. Devuelve { pestana, fila, no }. */
+export function registrarIncapacidadMatriz(r) {
+  const libro = LIBRO_INCAPACIDADES.id
+  return enCola(async () => {
+    const hora = new Date(new Date(r.fecha).getTime() - 5 * 3600e3) // hora de Colombia
+    const anio = hora.getUTCFullYear()
+    const mes = MESES_HOJA[hora.getUTCMonth()]
+    const { sheets = [] } = await llamar('?fields=sheets.properties(sheetId,title,gridProperties)', { libro })
+    const delAnio = sheets.find((x) => norm(x.properties.title) === `ano ${anio}`)
+    const pest = (delAnio || sheets.find((x) => x.properties.sheetId === LIBRO_INCAPACIDADES.gid))?.properties
+    if (!pest) throw new Error('No se encontró la pestaña de incapacidades del año. Revisa SHEET_GID_INCAPACIDADES.')
+    if (!delAnio) console.warn(`[hoja] no hay pestaña «AÑO ${anio}» en la matriz de incapacidades; se usa «${pest.title}».`)
+    const t = pest.title
+
+    /* Columnas A:B de toda la pestaña: la última cédula escrita marca dónde sigue. Las filas siguientes ya están numeradas (solo columna A). */
+    const { values = [] } = await llamar(`/values/${rango(t, 'A1:B')}?valueRenderOption=UNFORMATTED_VALUE`, { libro })
+    let ultima = 4
+    values.forEach((f, i) => { if (i >= 4 && String(f[1] ?? '').trim() !== '') ultima = i + 1 })
+    const fila = ultima + 1
+    const actual = values[fila - 1]?.[0]
+    let no = typeof actual === 'number' ? actual : null
+    if (no === null) {
+      let previo = 0
+      for (let i = fila - 2; i >= 4; i--) if (typeof values[i]?.[0] === 'number') { previo = values[i][0]; break }
+      no = previo + 1
+    }
+    if (fila > pest.gridProperties.rowCount) {
+      await llamar(':batchUpdate', { method: 'POST', libro, cuerpo: { requests: [{ appendDimension: { sheetId: pest.sheetId, dimension: 'ROWS', length: fila - pest.gridProperties.rowCount + 20 } }] } })
+    }
+
+    const cedula = String(r.cedula || '').replace(/[.\s-]/g, '')
+    const nombre = String(r.nombre || '').replace(/\s+/g, ' ').replace(/^[=+\-@]+/, '').trim().toUpperCase()
+    const ref = `'${t.replace(/'/g, "''")}'`
+    const data = [
+      { range: `${ref}!B${fila}:C${fila}`, values: [[/^\d+$/.test(cedula) ? Number(cedula) : cedula, nombre]] },
+      { range: `${ref}!F${fila}:H${fila}`, values: [[EMPRESA_USUARIA, mes, anio]] },
+      { range: `${ref}!R${fila}:T${fila}`, values: [[TIPO_IT[r.caso] || '', r.eps || '', ARL_FIJA]] },
+    ]
+    if (actual === undefined || actual === '') data.push({ range: `${ref}!A${fila}`, values: [[no]] })
+    await llamar('/values:batchUpdate', { method: 'POST', libro, cuerpo: { valueInputOption: 'RAW', data } })
+
+    /* Si la fila es nueva (más allá de las numeradas), toma el formato de la anterior. Las que ya existían conservan el suyo. */
+    if (values.length < fila) {
+      await llamar(':batchUpdate', { method: 'POST', libro, cuerpo: { requests: [{ copyPaste: {
+        source: { sheetId: pest.sheetId, startRowIndex: fila - 2, endRowIndex: fila - 1, startColumnIndex: 0, endColumnIndex: 22 },
+        destination: { sheetId: pest.sheetId, startRowIndex: fila - 1, endRowIndex: fila, startColumnIndex: 0, endColumnIndex: 22 },
+        pasteType: 'PASTE_FORMAT',
+      } }] } }).catch((e) => console.warn('[hoja] no se pudo copiar el formato:', e.message))
+    }
+    return { pestana: t, fila, no }
+  })
+}
+
+/* Solo lectura: valores de un rango de la matriz de incapacidades (libro y pestañas). Sirve para mostrar el seguimiento. */
+export async function leerMatrizBruta({ libro = LIBRO_INCAPACIDADES.id, pestana, celdas }) {
+  return llamar(`/values/${rango(pestana, celdas)}?valueRenderOption=FORMATTED_VALUE`, { libro })
+}
+export async function pestanasMatriz(libro = LIBRO_INCAPACIDADES.id) {
+  const { sheets = [] } = await llamar('?fields=sheets.properties(sheetId,title,gridProperties)', { libro })
+  return sheets.map((s) => ({ id: s.properties.sheetId, titulo: s.properties.title, filas: s.properties.gridProperties?.rowCount, columnas: s.properties.gridProperties?.columnCount }))
 }

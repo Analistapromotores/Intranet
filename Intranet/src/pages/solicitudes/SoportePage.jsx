@@ -17,7 +17,7 @@ const BENEFICIOS = [
 ]
 
 const PASOS = [
-  ['Ingresa a GLPI', 'Abre la plataforma con tu usuario corporativo.'],
+  ['Ingresa a Soporte TI', 'Abre la plataforma con tu usuario corporativo.'],
   ['Crea tu caso', 'Elige si es una solicitud o un incidente y describe qué pasa.'],
   ['Adjunta evidencia', 'Una captura de pantalla o el mensaje de error ayuda a resolver más rápido.'],
   ['Haz seguimiento', 'Consulta el estado y responde si Tecnología te pide más información.'],
@@ -53,7 +53,7 @@ const PREGUNTAS = [
   ['¿Puedo agregar información después de crear el ticket?', 'Sí. Entra al ticket y registra un seguimiento con comentarios o nuevos archivos, por ejemplo una evidencia que olvidaste adjuntar.'],
   ['¿Qué hago si el problema vuelve a presentarse?', 'Si el ticket sigue abierto, cuéntalo dentro del mismo. Si ya estaba cerrado, registra uno nuevo indicando que es una recurrencia.'],
   ['¿Puedo reabrir un ticket cerrado?', 'Depende de las políticas de la organización: Tecnología puede reabrirlo o pedirte registrar uno nuevo.'],
-  ['No puedo ingresar a GLPI, ¿qué hago?', 'Escribe a sistemas@gestionyservicios.com.co para validar tus credenciales o restablecer el acceso.'],
+  ['No puedo ingresar a Soporte TI, ¿qué hago?', 'Escribe a sistemas@gestionyservicios.com.co para validar tus credenciales o restablecer el acceso.'],
 ]
 
 const SEGURIDAD = [
@@ -69,7 +69,7 @@ const HERRAMIENTAS = [
 ]
 
 const RECURSOS = [
-  [IconBook, 'Manual de uso del GLPI', 'Guía completa para crear, consultar y cerrar tus tickets de soporte (versión 1.0).', MANUAL_URL],
+  [IconBook, 'Manual de uso de Soporte TI', 'Guía completa para crear, consultar y cerrar tus tickets de soporte (versión 1.0).', MANUAL_URL],
   [IconShield, 'Políticas de uso de los recursos tecnológicos', 'Lineamientos para el uso adecuado de equipos, cuentas y servicios.', 'https://drive.google.com/file/d/1imFTmPuhi5k2yC6FAjM0zzNDvWgnZInO/view?usp=sharing'],
   [IconBook, 'Inducción de sistemas', 'Material de inducción sobre las herramientas tecnológicas de la empresa.', 'https://drive.google.com/file/d/1YvlFcrx_2uw7u91hFbCTouwo530BV8_9/view?usp=sharing'],
 ]
@@ -77,7 +77,7 @@ const RECURSOS = [
 function BotonGlpi({ url, className = '' }) {
   return (
     <a className={`sv-btn sv-btn--lg ${className}`} href={url} target="_blank" rel="noopener noreferrer">
-      Ingresa a GLPI <IconExternal width={18} height={18} />
+      Ingresa a Soporte TI <IconExternal width={18} height={18} />
       <span className="sv-sr">(se abre en una pestaña nueva)</span>
     </a>
   )
@@ -100,13 +100,13 @@ export default function SoportePage() {
       />
 
       <div className="sv-wrap sv-page">
-        {/* GLPI: canal oficial */}
+        {/* Soporte TI: canal oficial */}
         <section className="sv-glpi" aria-labelledby="sv-glpi-title">
           <div className="sv-glpi__text">
             <p className="sv-eyebrow">Canal oficial</p>
             <h2 id="sv-glpi-title">Registra, consulta y haz seguimiento a tus solicitudes desde un solo lugar</h2>
             <p>En nuestro día a día pueden surgir diferentes situaciones que requieren apoyo tecnológico: un inconveniente con un equipo, un error en un sistema o simplemente una solicitud de soporte.</p>
-            <p>Para facilitar esta gestión, <b>GLPI se encuentra disponible como el canal oficial</b> para registrar y realizar seguimiento a estos requerimientos, permitiendo que cada solicitud quede organizada y pueda ser atendida de manera más ágil.</p>
+            <p>Para facilitar esta gestión, <b>Soporte TI se encuentra disponible como el canal oficial</b> para registrar y realizar seguimiento a estos requerimientos, permitiendo que cada solicitud quede organizada y pueda ser atendida de manera más ágil.</p>
             <p>Recuerda que centralizar tus solicitudes también facilita su seguimiento y evita que se pierda información importante.</p>
             <div className="sv-glpi__cta">
               <BotonGlpi url={glpi} />
@@ -115,14 +115,14 @@ export default function SoportePage() {
           </div>
           <figure className="sv-glpi__media">
             <img src={FOTOS.equipoOficina.src} alt={FOTOS.equipoOficina.alt} style={{ objectPosition: '70% 40%' }} />
-            <figcaption><IconCheckCircle width={18} height={18} /> Las solicitudes de tecnología se registran únicamente en GLPI.</figcaption>
+            <figcaption><IconCheckCircle width={18} height={18} /> Las solicitudes de tecnología se registran únicamente en Soporte TI.</figcaption>
           </figure>
         </section>
 
         {/* Cómo ingresar */}
         <section className="sv-block" aria-labelledby="sv-ingreso">
           <p className="sv-eyebrow">Acceso</p>
-          <h2 id="sv-ingreso" className="sv-h2">Cómo ingresar a GLPI</h2>
+          <h2 id="sv-ingreso" className="sv-h2">Cómo ingresar a Soporte TI</h2>
           <div className="sv-login">
             <article className="sv-login__card">
               <span className="sv-login__tag">Usuario</span>
@@ -140,7 +140,7 @@ export default function SoportePage() {
 
         <section className="sv-block" aria-labelledby="sv-benef">
           <p className="sv-eyebrow">¿Para qué sirve?</p>
-          <h2 id="sv-benef" className="sv-h2">GLPI es la plataforma oficial para tus solicitudes e incidentes tecnológicos</h2>
+          <h2 id="sv-benef" className="sv-h2">Soporte TI es la plataforma oficial para tus solicitudes e incidentes tecnológicos</h2>
           <ul className="sv-benefits">
             {BENEFICIOS.map(([Icon, t, x]) => (
               <li key={t}>
@@ -166,7 +166,7 @@ export default function SoportePage() {
           </ol>
         </section>
 
-        {/* Manual de uso del GLPI */}
+        {/* Manual de uso de Soporte TI */}
         <section className="sv-block" aria-labelledby="sv-manual">
           <p className="sv-eyebrow">Manual de uso</p>
           <h2 id="sv-manual" className="sv-h2">Cómo crear y seguir un ticket</h2>
@@ -208,16 +208,16 @@ export default function SoportePage() {
         </section>
 
         <section className="sv-block" aria-labelledby="sv-cambia">
-          <h2 id="sv-cambia" className="sv-sr">¿Qué cambia cuando usas GLPI?</h2>
+          <h2 id="sv-cambia" className="sv-sr">¿Qué cambia cuando usas Soporte TI?</h2>
           <a className="sv-compare-img" href={glpi} target="_blank" rel="noopener noreferrer">
             <img
               src={HERRAMIENTAS_LOGOS.glpiInfo}
               width="1536"
               height="1024"
               loading="lazy"
-              alt="Comparación. Si usas GLPI: tu solicitud queda registrada, puedes consultar el estado del caso, existe un historial de tus solicitudes y Tecnología recibe el requerimiento por el canal oficial. Si no lo registras en GLPI: la información puede quedar dispersa, el seguimiento se vuelve más difícil, no tienes el caso centralizado y el requerimiento no ingresa por el canal establecido."
+              alt="Comparación. Si usas Soporte TI: tu solicitud queda registrada, puedes consultar el estado del caso, existe un historial de tus solicitudes y Tecnología recibe el requerimiento por el canal oficial. Si no lo registras en Soporte TI: la información puede quedar dispersa, el seguimiento se vuelve más difícil, no tienes el caso centralizado y el requerimiento no ingresa por el canal establecido."
             />
-            <span className="sv-compare-img__cta">Ingresa a GLPI <IconExternal width={16} height={16} /><span className="sv-sr">(se abre en una pestaña nueva)</span></span>
+            <span className="sv-compare-img__cta">Ingresa a Soporte TI <IconExternal width={16} height={16} /><span className="sv-sr">(se abre en una pestaña nueva)</span></span>
           </a>
         </section>
 

@@ -52,8 +52,9 @@
 
 /* Botones de seguir */
 .soc__follow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
-.soc__follow > span { margin-right: 4px; color: var(--ink-soft); font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.soc__follow > span { flex-basis: 100%; margin: 0 0 -2px; color: var(--ink-soft); font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
 .soc__btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--c); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 35%, transparent); transition: transform .2s, box-shadow .2s; }
 .soc__btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px color-mix(in srgb, var(--c) 45%, transparent); }
 .soc__btn:focus-visible { outline: 3px solid rgba(23, 105, 232, .45); outline-offset: 3px; }
+.soc__btn[title='TikTok'] { background: #111; box-shadow: 0 6px 14px rgba(0, 0, 0, .3), -1.5px -1.5px 0 #25f4ee inset, 1.5px 1.5px 0 #fe2c55 inset; }
 .soc__btn[title='Instagram'] { background: linear-gradient(45deg, #f9a03c, #e1306c 55%, #833ab4); }

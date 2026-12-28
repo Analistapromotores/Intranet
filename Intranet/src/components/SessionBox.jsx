@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconClose } from './Icons.jsx'
-import { refrescarSesion } from '../lib/useSession.js'
+import { refrescarSesion, sesionCerrada } from '../lib/useSession.js'
+import { fijarVistaPublica, useVistaPublica } from '../lib/vista.js'
+import { inicioDeRol } from '../data/navRoles.js'
 
 /* Acceso de gestores en el menú: mismo usuario y sesión que el panel de Cumpleaños
    (API /api/auth/*, cookie httpOnly). Con sesión, lleva a los paneles de gestión. */
@@ -10,6 +12,7 @@ const IconLock = () => <svg {...svg}><rect x="5" y="11" width="14" height="10" r
 const IconLogout = () => <svg {...svg}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></svg>
 const IconCake = () => <svg {...svg}><path d="M5 21v-6.2a2.8 2.8 0 0 1 2.8-2.8h8.4A2.8 2.8 0 0 1 19 14.8V21M3 21h18M12 6.7V10M12 3c.9.8 1.4 1.6 1.4 2.3 0 .8-.6 1.4-1.4 1.4s-1.4-.6-1.4-1.4c0-.7.5-1.5 1.4-2.3Z" /></svg>
 const IconShield = () => <svg {...svg}><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+const IconMegaphone = () => <svg {...svg}><path d="M3 10v4a1 1 0 0 0 1 1h3l7 4V5L7 9H4a1 1 0 0 0-1 1ZM17.5 9a4 4 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11" /></svg>
 const IconNews = () => <svg {...svg}><path d="M4 5h13v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5Z" /><path d="M17 8h2.5A1.5 1.5 0 0 1 21 9.5V19a1 1 0 0 1-1 1M7 9h7M7 12.5h7M7 16h4" /></svg>
 const IconAlert = () => <svg {...svg}><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9ZM10 20a2 2 0 0 0 4 0" /></svg>
 const IconList = () => <svg {...svg}><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
@@ -32,9 +35,7 @@ async function pedir(path, body) {
   return data
 }
 
-const RUTAS_PRIVADAS = ['cumpleanos-gestor', 'solicitudes-gestion', 'admin', 'ti', 'noticias-nueva', 'noticias-editar']
-const esPrivada = (h) => RUTAS_PRIVADAS.some((r) => h === r || h.startsWith(r + '-'))
-const ROL = { admin: 'Administrador', ti: 'TI', gestor: 'Gestor' }
+const ROL = { admin: 'Administrador', ti: 'TI', incapacidades: 'Incapacidades', gestor: 'Comunicaciones' }
 const iniciales = (n) => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'G'
 
 function LoginDialog({ onClose, onLogin }) {
@@ -75,7 +76,7 @@ function LoginDialog({ onClose, onLogin }) {
         <button type="button" className="login-dlg__close" onClick={onClose} aria-label="Cerrar"><IconClose width={18} height={18} /></button>
         <span className="login-dlg__icon"><IconLock /></span>
         <h2 id="login-dlg-title">Iniciar sesión</h2>
-        <p>Acceso para gestores y administradores de la intranet.</p>
+        <p>Acceso para Comunicaciones y administradores de la intranet.</p>
         <label className="login-dlg__field">
           <span>Usuario</span>
           <input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" autoCapitalize="none" required autoFocus />
@@ -123,12 +124,11 @@ export default function SessionBox({ onNavigate }) {
   async function salir() {
     await pedir('/auth/logout', {}).catch(() => {})
     setUser(null)
-    refrescarSesion()
     setMenu(false)
-    const h = window.location.hash.replace(/^#/, '')
-    if (esPrivada(h)) window.location.hash = 'inicio'
+    sesionCerrada() // siempre vuelve a la portada
   }
 
+  const vistaPublica = useVistaPublica()
   const ir = () => { setMenu(false); onNavigate?.() }
 
   if (user === undefined) return <div className="session session--loading" aria-hidden="true" />
@@ -146,10 +146,8 @@ export default function SessionBox({ onNavigate }) {
               setUser(u)
               refrescarSesion()
               setDialogo(false)
-              const h = window.location.hash.replace(/^#/, '')
-              if (u.role === 'admin' && h !== 'admin' && !h.startsWith('admin-')) window.location.hash = 'admin'
-              else if (u.role === 'ti' && h !== 'ti' && !h.startsWith('ti-')) window.location.hash = 'ti'
-              else if (esPrivada(h)) window.location.reload()
+              fijarVistaPublica(false)
+              window.location.hash = inicioDeRol(u.role)
             }}
           />
         )}
@@ -166,11 +164,21 @@ export default function SessionBox({ onNavigate }) {
       </button>
       {menu && (
         <div className="session__menu" role="menu">
-          {user.role === 'admin' && <a role="menuitem" href="#admin" onClick={ir}><IconShield /> Accesos y roles</a>}
-          {(user.role === 'admin' || user.role === 'ti') && <a role="menuitem" href="#ti" onClick={ir}><IconAlert /> Panel de TI</a>}
-          <a role="menuitem" href="#noticias-nueva" onClick={ir}><IconNews /> Publicar noticia o comunicado</a>
-          <a role="menuitem" href="#cumpleanos-gestor" onClick={ir}><IconCake /> Panel de cumpleaños</a>
-          <a role="menuitem" href="#solicitudes-gestion" onClick={ir}><IconList /> Gestión de solicitudes</a>
+          {vistaPublica && (
+            <>
+            {user.role === 'admin' && <a role="menuitem" href="#admin" onClick={ir}><IconShield /> Accesos y roles</a>}
+            {(user.role === 'admin' || user.role === 'ti') && <a role="menuitem" href="#ti" onClick={ir}><IconAlert /> Panel de TI</a>}
+            {(user.role === 'admin' || user.role === 'incapacidades') && <a role="menuitem" href="#incapacidades" onClick={ir}><IconList /> Seguimiento de incapacidades</a>}
+            {user.role !== 'incapacidades' && (
+              <>
+                <a role="menuitem" href="#noticias-nueva" onClick={ir}><IconNews /> Publicar noticia o comunicado</a>
+                <a role="menuitem" href="#cumpleanos-gestor" onClick={ir}><IconCake /> Panel de cumpleaños</a>
+                <a role="menuitem" href="#avisos" onClick={ir}><IconMegaphone /> Avisos emergentes</a>
+                <a role="menuitem" href="#solicitudes-gestion" onClick={ir}><IconList /> Gestión de solicitudes</a>
+              </>
+            )}
+            </>
+          )}
           <button type="button" role="menuitem" onClick={salir}><IconLogout /> Cerrar sesión</button>
         </div>
       )}

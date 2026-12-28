@@ -31,8 +31,10 @@ export const api = {
   config: () => (configCache ||= request('/solicitudes/config').catch((e) => { configCache = null; throw e })),
   enviar: (tipo, datos) => request(`/solicitudes/${tipo}`, { method: 'POST', body: datos }),
   jefes: () => request('/solicitudes/jefes'),
+  eps: () => request('/solicitudes/eps'),
   buscar: (dato) => request(`/solicitudes/consulta?dato=${encodeURIComponent(dato)}`),
   consultar: (numero, correo) => request(`/solicitudes/consulta?numero=${encodeURIComponent(numero)}&correo=${encodeURIComponent(correo)}`),
+  actualizar: (datos) => request('/solicitudes/actualizar', { method: 'POST', body: datos }),
   mias: (correo, numeros) => request(`/solicitudes/mias?correo=${encodeURIComponent(correo)}&numeros=${encodeURIComponent(numeros.join(','))}`),
   login: (username, password) => request('/auth/login', { method: 'POST', body: { username, password } }),
   logout: () => request('/auth/logout', { method: 'POST' }),
@@ -40,6 +42,6 @@ export const api = {
   todas: () => request('/admin/solicitudes'),
   cambiarEstado: (id, estado, comentario) => request(`/admin/solicitudes/${id}/estado`, { method: 'PATCH', body: { estado, comentario } }),
   reenviar: (id) => request(`/admin/solicitudes/${id}/reenviar`, { method: 'POST' }),
-  archivoUrl: (id) => `/api/admin/solicitudes/${id}/archivo`,
+  archivoUrl: (id, formato) => `/api/admin/solicitudes/${id}/archivo${formato ? `?formato=${formato}` : ''}`,
   anexoUrl: (id, n) => `/api/admin/solicitudes/${id}/anexos/${n}`,
 }

@@ -179,11 +179,11 @@ export const VIDEOS_PROMOTORES = [
     poster: `${MEDIA}equipo-promotores.jpg`,
   },
   {
-    id: 'sismo',
-    titulo: 'Gracias por seguir trabajando',
-    texto: 'Mensaje de agradecimiento a los promotores por su trabajo tras el sismo del 10 de agosto: siguieron en las calles y ayudaron a levantar Cali de nuevo.',
-    src: `${MEDIA}agradecimiento-sismo.mp4`,
-    poster: `${MEDIA}agradecimiento-sismo.jpg`,
+    id: 'fin-anio',
+    titulo: 'Gracias por un año de trabajo',
+    texto: 'Mensaje de agradecimiento de fin de año 2026 para los promotores.',
+    src: `${MEDIA}fin-de-anio-2026.mp4`,
+    poster: `${MEDIA}fin-de-anio-2026.jpg`,
   },
 ]
 

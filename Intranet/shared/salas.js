@@ -59,8 +59,10 @@ export const MOTIVOS = [
   ['diligencia', 'Diligencia personal'],
   ['calamidad', 'Calamidad doméstica'],
   ['empresarial', 'Empresarial'],
-  ['licencia', 'Licencia'],
+  ['ausentismo', 'Ausentismo laboral'],
 ]
+/* Motivos que ya no se ofrecen pero pueden aparecer en solicitudes antiguas. */
+export const motivoEtiqueta = (k) => MOTIVOS.find(([id]) => id === k)?.[1] || (k === 'licencia' ? 'Licencia' : k || '')
 export const MAX_COLABORADORES = 5
 
 /* Jefe directo que autoriza el permiso. Cada opción tiene su propio correo (solo en el servidor, ver config.js);

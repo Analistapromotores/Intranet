@@ -1,5 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
+import { useSession } from './lib/useSession.js'
+import { fijarVistaPublica, useVistaPublica } from './lib/vista.js'
+import { inicioDeRol, itemActivo } from './data/navRoles.js'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import QuickAccess from './components/QuickAccess.jsx'
@@ -13,7 +16,8 @@ import SocialSection from './components/SocialSection.jsx'
 import NotFound from './pages/estados/NotFound.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { AdornosTemporada, BannerFiestas, CastorFiestas } from './components/Temporada.jsx'
-import CierreInfraestructura from './components/CierreInfraestructura.jsx'
+import AgradecimientoGyS from './components/AgradecimientoGyS.jsx'
+import AvisosEmergentes from './components/AvisosEmergentes.jsx'
 import './App.css'
 
 /* Cada sección se descarga solo cuando se abre: la portada carga mucho más rápido. */
@@ -30,6 +34,8 @@ const AdminPage = lazy(() => import('./pages/admin/AdminPage.jsx'))
 const PasaportesPage = lazy(() => import('./pages/pasaportes/PasaportesPage.jsx'))
 const NoticiasPage = lazy(() => import('./pages/noticias/NoticiasPage.jsx'))
 const TiPage = lazy(() => import('./pages/ti/TiPage.jsx'))
+const IncapacidadesPanel = lazy(() => import('./pages/incapacidades/IncapacidadesPanel.jsx'))
+const AvisosPage = lazy(() => import('./pages/avisos/AvisosPage.jsx'))
 
 const STORAGE_KEY = 'gys-nav-layout'
 
@@ -49,6 +55,8 @@ const PAGINAS = {
   extensiones: ['Directorio de extensiones', 'Directorio telefónico de extensiones de Gestión y Servicios.'],
   admin: ['Administración', 'Accesos y roles de la intranet.'],
   ti: ['Panel de TI', 'Líneas móviles y correos inactivos.'],
+  incapacidades: ['Seguimiento de incapacidades', 'Incapacidades recibidas y matriz de seguimiento FT-OP-35.'],
+  avisos: ['Avisos emergentes', 'Publicación y programación de avisos emergentes con video o foto.'],
   noencontrada: ['Página no encontrada', 'La página que buscas no existe en la intranet.'],
 }
 /* Anclas válidas dentro de la portada; cualquier otro enlace desconocido muestra la página 404. */
@@ -110,6 +118,17 @@ function Home() {
 export default function App() {
   const hash = useHashRoute()
   const [navLayout, setNavLayout] = useState(readLayout)
+  const user = useSession()
+  const vistaPublica = useVistaPublica()
+
+  /* Con sesión y en la vista de su rol: la portada lleva a su panel y cualquier página pública pasa sola a «vista pública». */
+  useEffect(() => {
+    /* Se lee el hash real: al «volver a mi panel» el estado `hash` llega un instante después del cambio de dirección. */
+    const actual = window.location.hash.replace(/^#/, '')
+    if (!user || vistaPublica || itemActivo(user.role, actual)) return
+    if (actual === '' || actual === 'inicio') window.location.replace(`#${inicioDeRol(user.role)}`)
+    else fijarVistaPublica(true)
+  }, [user, vistaPublica, hash])
 
   useEffect(() => {
     try {
@@ -122,7 +141,7 @@ export default function App() {
   /* Vistas de proyecto con ruta propia (#id o #id-seccion). */
   /* Los enlaces internos de Infraestructura (#inf-…) también pertenecen a esa vista. */
   const route =
-    ['corpoquindio', 'promotores', 'gys', 'mediadores', 'cumpleanos', 'solicitudes', 'extensiones', 'infraestructura', 'admin', 'pasaportes', 'noticias', 'ti'].find(
+    ['corpoquindio', 'promotores', 'gys', 'mediadores', 'cumpleanos', 'solicitudes', 'extensiones', 'infraestructura', 'admin', 'pasaportes', 'noticias', 'ti', 'incapacidades', 'avisos'].find(
       (r) => hash === r || hash.startsWith(r + '-'),
     ) || (hash.startsWith('inf-') ? 'infraestructura' : undefined)
   const noEncontrada = !route && !ANCLAS_INICIO.has(hash)
@@ -148,8 +167,9 @@ export default function App() {
       <a className="skip-link" href="#inicio" onClick={saltar}>Saltar al contenido</a>
       <AdornosTemporada />
       <CastorFiestas />
-      <CierreInfraestructura />
-      <Sidebar layout={navLayout} onLayoutChange={setNavLayout} activeId={activeId} />
+      <AgradecimientoGyS />
+      <AvisosEmergentes />
+      <Sidebar layout={navLayout} onLayoutChange={setNavLayout} activeId={activeId} hash={hash} />
 
       <div className="shell">
         <ErrorBoundary key={route || hash}>
@@ -162,6 +182,8 @@ export default function App() {
         {route === 'infraestructura' && <InfraestructuraPage />}
         {route === 'admin' && <AdminPage />}
         {route === 'ti' && <TiPage hash={hash} />}
+        {route === 'incapacidades' && <IncapacidadesPanel hash={hash} />}
+        {route === 'avisos' && <AvisosPage />}
         {route === 'noticias' && <NoticiasPage hash={hash} />}
         {route === 'pasaportes' && <PasaportesPage />}
         {route === 'extensiones' && <ExtensionesPage key={hash} hash={hash} />}

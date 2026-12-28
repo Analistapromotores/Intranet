@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { IconArrowRight, IconExternal, IconMapPin } from '../../components/Icons.jsx'
+import VideoPlayer from '../../components/VideoPlayer.jsx'
 import portada from '../../assets/pasaportes/pasaportes_portad.png'
 import logoUT from '../../assets/pasaportes/logo_pasaportes.png'
 import logoGob from '../../assets/pasaportes/logo2.png'
@@ -10,6 +11,7 @@ import './pasaportes.css'
    La información del trámite para la ciudadanía vive en el portal oficial. */
 
 const PORTAL = 'https://pasaportes.valledelcauca.gov.co'
+const VIDEO_FIN_ANIO = { src: `${import.meta.env.BASE_URL}media/pasaportes/fin-de-anio-2026.mp4`, poster: `${import.meta.env.BASE_URL}media/pasaportes/fin-de-anio-2026.jpg` }
 
 const svg = { width: 28, height: 28, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
 
@@ -75,6 +77,18 @@ export default function PasaportesPage() {
               <img src={logoGob} alt="Gobernación del Valle del Cauca · Secretaría de Convivencia y Seguridad Ciudadana" />
               <figcaption>Entidad responsable del servicio</figcaption>
             </figure>
+          </div>
+        </section>
+
+        {/* ---------- Mensaje de fin de año ---------- */}
+        <section className="ps-sec ps-sec--tight ps-fin">
+          <div className="ps-wrap ps-fin__grid">
+            <VideoPlayer src={VIDEO_FIN_ANIO.src} poster={VIDEO_FIN_ANIO.poster} titulo="Fin de año · UT Gestión Pasaportes" />
+            <div>
+              <p className="ps-eyebrow">Fin de año 2026</p>
+              <h2>Gracias por un año de servicio</h2>
+              <p className="ps-text">El mensaje de cierre de año del equipo de la oficina. Pasa el mouse para ver un adelanto y haz clic para verlo en pantalla completa.</p>
+            </div>
           </div>
         </section>
 

@@ -5,8 +5,9 @@ import { request } from '../cumpleanos/api.js'
 /* Control de accesos y roles: quién puede entrar a la intranet como gestor o administrador. */
 
 const ROLES = {
-  gestor: { nombre: 'Gestor', resumen: 'Publica noticias, cumpleaños y gestiona solicitudes.' },
-  ti: { nombre: 'TI', resumen: 'Lo del gestor, más alertas y seguimiento de TI.' },
+  gestor: { nombre: 'Comunicaciones', resumen: 'Publica noticias, gestiona los cumpleaños, los avisos emergentes (videos y fotos de una sola vez) y las solicitudes.' },
+  ti: { nombre: 'TI', resumen: 'Lo de Comunicaciones, más alertas, seguimiento de TI y los correos de las solicitudes.' },
+  incapacidades: { nombre: 'Incapacidades', resumen: 'Lleva las incapacidades: seguimiento de lo recibido y consulta de la matriz FT-OP-35.' },
   admin: { nombre: 'Administrador', resumen: 'Todo, incluido el control de accesos.' },
 }
 

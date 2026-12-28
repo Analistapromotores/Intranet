@@ -1,0 +1,72 @@
+/* Diálogo «Traer del Sheet»: revisión de la hoja de cumpleaños y de las fotos de Drive. */
+.cb-modal--xl { width: min(1240px, calc(100% - 24px)); }
+.cb-sync { display: grid; gap: 14px; }
+.cb-sync__estado { display: grid; gap: 12px; margin: 0; padding: 36px 8px; color: var(--cb-muted); text-align: center; }
+.cb-sync__estado progress { width: 100%; height: 12px; accent-color: var(--cb-blue); }
+
+.cb-sync__stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cb-sync__stats li { display: grid; gap: 1px; padding: 10px 14px; border: 1px solid var(--cb-line); border-radius: 14px; background: var(--cb-soft); }
+.cb-sync__stats b { font-family: Poppins, var(--sans); font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cb-sync__stats span { color: var(--cb-muted); font-size: 12.5px; }
+.cb-sync__stats .is-warn { border-color: #ffd7a1; background: #fff7eb; }
+.cb-sync__stats .is-warn b { color: #b45f06; }
+.cb-sync__tools { margin-top: 0; }
+
+.cb-sync__lista { display: grid; gap: 8px; max-height: min(54dvh, 560px); margin: 0; padding: 2px 4px 2px 0; overflow: auto; list-style: none; }
+.cb-sync__fila { display: grid; grid-template-columns: 28px minmax(210px, 250px) minmax(190px, 1fr) minmax(150px, 170px) minmax(110px, 140px) minmax(130px, 160px); align-items: start; gap: 12px; padding: 10px 12px; border: 1px solid var(--cb-line); border-radius: 16px; background: #fff; }
+.cb-sync__fila.is-off { background: #f7f9fc; opacity: .72; }
+.cb-sync__check { display: grid; place-items: center; min-height: 44px; }
+.cb-sync__check input { width: 20px; height: 20px; accent-color: var(--cb-blue); }
+
+.cb-sync__foto { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 4px 10px; min-width: 0; }
+.cb-sync__foto select { grid-column: 2; width: 100%; min-width: 0; text-overflow: ellipsis; min-height: 40px; padding: 0 8px; border: 1px solid #cfd9e8; border-radius: 10px; background: #fff; color: var(--cb-ink); font: inherit; font-size: 13px; }
+.cb-sync__thumb { display: grid; place-items: center; grid-row: 1 / span 2; width: 64px; height: 64px; overflow: hidden; padding: 0; border: 1px solid var(--cb-line); border-radius: 14px; background: var(--cb-soft); color: var(--cb-muted); font: inherit; font-size: 11px; line-height: 1.2; text-align: center; cursor: zoom-in; }
+.cb-sync__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cb-sync__thumb--vacia { cursor: default; border-style: dashed; }
+.cb-sync__tag { grid-column: 1 / -1; display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.cb-sync__tag.is-ok { background: #e3f6ea; color: #16613a; }
+.cb-sync__tag.is-maybe { background: #fff1d6; color: #8a5200; }
+.cb-sync__tag.is-bad { background: #ffe3e5; color: #a10f19; }
+
+.cb-sync__cands { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cb-sync__cands small { color: var(--cb-muted); font-size: 12px; }
+.cb-sync__cand { width: 38px; height: 38px; overflow: hidden; padding: 0; border: 2px solid var(--cb-line); border-radius: 50%; background: var(--cb-soft); cursor: pointer; transition: border-color .2s, transform .2s; }
+.cb-sync__cand:hover, .cb-sync__cand:focus-visible { border-color: var(--cb-blue); transform: scale(1.12); }
+.cb-sync__cand img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cb-sync__datos { display: grid; gap: 3px; min-width: 0; }
+.cb-sync__datos b { font-size: 15px; overflow-wrap: anywhere; }
+.cb-sync__datos small { color: var(--cb-muted); font-size: 12px; line-height: 1.35; }
+.cb-sync__aviso { color: #a45a00 !important; font-weight: 600; }
+.cb-sync__nombre, .cb-sync__area, .cb-sync__fecha input, .cb-sync__fecha select { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #cfd9e8; border-radius: 10px; background: #fff; color: var(--cb-ink); font: inherit; font-size: 14px; }
+.cb-sync__nombre { font-weight: 700; }
+.cb-sync__fecha { display: grid; grid-template-columns: 62px 1fr; gap: 6px; }
+.cb-sync__fecha small { grid-column: 1 / -1; }
+.cb-sync__fin { display: grid; gap: 8px; justify-items: start; }
+.cb-sync__estado-fila { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.cb-sync__estado-fila.is-new { background: #e8f0fe; color: var(--cb-navy); }
+.cb-sync__estado-fila.is-change { background: #fff1d6; color: #8a5200; }
+.cb-sync__estado-fila.is-same { background: #eef1f6; color: var(--cb-muted); }
+.cb-sync__estado-fila.is-bad { background: #ffe3e5; color: #a10f19; }
+.cb-sync [aria-invalid='true'] { border-color: var(--cb-red); }
+.cb-sync__vacia { padding: 26px; color: var(--cb-muted); text-align: center; }
+
+.cb-sync__sobran { padding: 10px 14px; border: 1px dashed #c8d5ea; border-radius: 14px; background: var(--cb-soft); }
+.cb-sync__sobran summary { cursor: pointer; font-weight: 700; }
+.cb-sync__sobran ul { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 0; padding: 0; list-style: none; }
+.cb-sync__sobran li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.cb-sync__sobran .cb-sync__thumb { grid-row: auto; width: 48px; height: 48px; border-radius: 12px; }
+.cb-sync__pie { align-items: center; }
+.cb-sync__pie .cb-help { margin-right: auto; }
+.cb-sync__grande { display: block; width: 100%; max-height: 70dvh; border-radius: 16px; object-fit: contain; background: var(--cb-soft); }
+
+@media (max-width: 1080px) {
+  .cb-sync__fila { grid-template-columns: 28px 1fr 1fr; }
+  .cb-sync__foto { grid-column: 2 / -1; }
+  .cb-sync__datos { grid-column: 2 / -1; }
+  .cb-sync__fecha, .cb-sync__area, .cb-sync__fin { grid-column: auto; }
+  .cb-sync__fila > .cb-sync__fecha { grid-column: 2; }
+  .cb-sync__fila > .cb-sync__area { grid-column: 3; }
+  .cb-sync__fin { grid-column: 2 / -1; grid-auto-flow: column; justify-content: space-between; justify-items: start; align-items: center; }
+  .cb-sync__stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .cb-sync * { scroll-behavior: auto; } }

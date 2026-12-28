@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CASOS_INCAPACIDAD, plantillaIncapacidad } from '../../../shared/incapacidades.js'
+import { CASOS_INCAPACIDAD, EPS_RESPALDO, plantillaIncapacidad } from '../../../shared/incapacidades.js'
 import { ApiError, api } from './api.js'
 import { recordarSolicitud, useSolicitudForm } from './form.js'
 import { AnexosEditor, Enviado } from './anexos.jsx'
-import { DigitsField, Field, PageHeader, Section, TextField } from './ui.jsx'
+import { ComboField, DigitsField, Field, PageHeader, Section, TextField } from './ui.jsx'
 import { FOTOS } from './brand.js'
 import { IconAlert, IconMedical, IconSend } from './icons.jsx'
 import './incapacidades.css'
@@ -11,8 +11,8 @@ import './incapacidades.css'
 /* Incapacidades y licencias: se elige el tipo, se redacta el correo para Talento Humano (asunto, mensaje,
    archivos y enlaces) y se envía; queda registrado con número y se consulta con la cédula. */
 
-const INICIAL = { caso: '', nombre: '', identificacion: '', correo: '', telefono: '', asunto: '', cuerpo: '', anexos: [], enlaces: [] }
-const CAMPOS = ['caso', 'nombre', 'identificacion', 'correo', 'telefono', 'asunto', 'cuerpo', 'anexos', 'enlaces']
+const INICIAL = { caso: '', nombre: '', identificacion: '', correo: '', telefono: '', eps: '', asunto: '', cuerpo: '', anexos: [], enlaces: [] }
+const CAMPOS = ['caso', 'nombre', 'identificacion', 'correo', 'telefono', 'eps', 'asunto', 'cuerpo', 'anexos', 'enlaces']
 
 export default function IncapacidadesPage() {
   const form = useSolicitudForm('incapacidad', INICIAL, 'gys-borrador-incapacidad')
@@ -21,6 +21,9 @@ export default function IncapacidadesPage() {
   const [enviando, setEnviando] = useState(false)
   const [errorEnvio, setErrorEnvio] = useState('')
   const [resultado, setResultado] = useState(null)
+  /* EPS: la lista vigente sale de la matriz de seguimiento; mientras llega (o si no responde) se usa la de respaldo. */
+  const [epsLista, setEpsLista] = useState(EPS_RESPALDO)
+  useEffect(() => { api.eps().then((r) => Array.isArray(r.eps) && r.eps.length && setEpsLista(r.eps)).catch(() => {}) }, [])
 
   /* Asunto y mensaje se proponen solos mientras la persona no los haya escrito a mano. */
   const propio = useRef(null)
@@ -98,6 +101,7 @@ export default function IncapacidadesPage() {
                     <DigitsField form={form} path="identificacion" label="Número de cédula" required hint="Sin puntos ni espacios." />
                     <TextField form={form} path="correo" label="Tu correo electrónico" type="email" required autoComplete="email" />
                     <TextField form={form} path="telefono" label="Teléfono" type="tel" inputMode="tel" autoComplete="tel" />
+                    <ComboField form={form} path="eps" label="EPS vinculada" required options={epsLista} placeholder="Busca tu EPS o escríbela si no aparece" otraEtiqueta="Usar" hint="Escribe para buscar. Si tu EPS no está en la lista, escríbela completa y elígela." className="sv-col-2" />
                   </div>
                 </Section>
 

@@ -54,3 +54,9 @@ Intranet/promotores-*.json
 
 # Video original de fin de año de Infraestructura (56 MB): la web usa la versión optimizada de public/media
 Intranet/docs/*.mp4
+
+# Videos originales de fin de año (300 MB, sin comprimir): la web usa las versiones de Intranet/public/media
+Intranet/src/assets/video/
+
+# Fotos de colaboradores (personales): se leen desde Drive, no se suben al repositorio
+Intranet/src/assets/FOTOS COLABORADORES*

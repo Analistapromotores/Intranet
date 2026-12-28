@@ -28,6 +28,7 @@
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "nodemailer": "^10.0.10",
+    "pdfkit": "^0.21.0",
     "pg": "^8.23.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

@@ -5,7 +5,7 @@ import { hoyISO, validar } from '../../../shared/solicitudes.js'
 import { ApiError, api } from './api.js'
 import { recordarSolicitud } from './form.js'
 import { AnexosEditor, Enviado } from './anexos.jsx'
-import { MARCA } from './brand.js'
+import { FOTOS, MARCA } from './brand.js'
 import { PageHeader, Section } from './ui.jsx'
 import { IconAlert, IconDownload, IconEye, IconPlus, IconPrinter, IconSend, IconTrash, IconUserClock, IconX } from './icons.jsx'
 import './ausentismo.css'
@@ -106,6 +106,7 @@ export default function AusentismoPage() {
         title="Ausentismo laboral"
         lead="Diligencia el formato de ausentismo, revísalo en la vista previa y descárgalo en Excel o imprímelo (también puedes guardarlo como PDF)."
         icon={IconUserClock}
+        photo={FOTOS.ausentismoLaboral}
       />
 
       {resultado ? (

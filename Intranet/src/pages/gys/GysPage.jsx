@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { IconArrowRight, IconExternal, IconFileText, IconShield, IconCheck, IconMapPin, IconPhone } from '../../components/Icons.jsx'
 import LiteYouTube from '../../components/LiteYouTube.jsx'
+import VideoPlayer from '../../components/VideoPlayer.jsx'
+import { AGRADECIMIENTO_GYS } from '../../data/campanas.js'
 import SocialSection from '../../components/SocialSection.jsx'
 import { useReveal } from '../../lib/useReveal.js'
 import monograma from '../../assets/gys/GyS Logo(1).png'
@@ -400,6 +402,14 @@ export default function GysPage() {
               </div>
               <a className="gy-btn gy-btn--ghost" href={CANAL_YOUTUBE} target="_blank" rel="noreferrer">Canal de YouTube <IconExternal width={16} height={16} /></a>
             </div>
+            <article className="gy-destacado" data-reveal>
+              <VideoPlayer src={AGRADECIMIENTO_GYS.video} poster={AGRADECIMIENTO_GYS.poster} titulo={AGRADECIMIENTO_GYS.titulo} />
+              <div className="gy-destacado__txt">
+                <span className="gy-videocard__tag">Fin de año 2026</span>
+                <h3>Gracias por un año de trabajo en equipo</h3>
+                <p>Un mensaje de Gestión y Servicios para quienes hacen posible cada proyecto. Pasa el mouse para ver un adelanto y haz clic para verlo en pantalla completa.</p>
+              </div>
+            </article>
             <div className="gy-videos">
               {VIDEOS.map((v, i) => (
                 <article key={v.id} className="gy-videocard" data-reveal style={{ '--d': `${i * 70}ms` }}>

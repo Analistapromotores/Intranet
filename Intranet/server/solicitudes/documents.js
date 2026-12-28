@@ -6,7 +6,7 @@ import ExcelJS from 'exceljs'
 import path from 'node:path'
 import { ROOT } from '../config.js'
 import { excelAusentismo } from '../salas/routes.js'
-import { MAX_BENEFICIOS, N_COMPETENCIAS, N_DOCUMENTOS, N_FUNCIONES, PORCENTAJES, SERVICIOS } from '../../shared/solicitudes.js'
+import { EMPRESAS_COMUNICACIONES, MAX_BENEFICIOS, N_COMPETENCIAS, N_DOCUMENTOS, N_FUNCIONES, PORCENTAJES, SERVICIOS } from '../../shared/solicitudes.js'
 
 const TEMPLATES = path.join(ROOT, 'server', 'templates')
 
@@ -121,7 +121,56 @@ export async function ordenServicio(sol) {
   return Buffer.from(await wb.xlsx.writeBuffer())
 }
 
+/* ---------- Solicitud de Comunicaciones ----------
+   Las casillas de empresa del formato son controles de formulario de Excel que ExcelJS no conserva: se reemplazan por
+   texto «☒ / ☐ EMPRESA» en las mismas celdas combinadas, que se ve igual en Excel y en PDF. */
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const fechaLarga = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${y}` }
+const CELDA_EMPRESA = { gys: 'A7', promotores: 'M7', corpores: 'Z7', 'ut-gestores': 'A8', 'ut-valle-crece': 'M8', 'ut-pasaportes': 'Z8' }
+/* Ancho aproximado (en caracteres de Verdana 10) de las celdas A:AD combinadas. */
+const CARACTERES_POR_LINEA = 128
+
+const altoPara = (texto, minimo) => {
+  const lineas = String(texto || '').split('\n').reduce((s, l) => s + Math.max(1, Math.ceil(l.length / CARACTERES_POR_LINEA)), 0)
+  return Math.max(minimo, lineas * 14 + 8)
+}
+
+export async function comunicaciones(sol) {
+  const d = sol.datos
+  const { wb, ws } = await abrir('comunicaciones.xlsx')
+  const set = (celda, valor) => { ws.getCell(celda).value = valor }
+
+  for (const [k, nombre] of EMPRESAS_COMUNICACIONES) if (CELDA_EMPRESA[k]) set(CELDA_EMPRESA[k], `${(d.empresas || []).includes(k) ? '☒' : '☐'}  ${nombre}`)
+  /* Infraestructura, Mediadores, Corpoquindío y Otro no tienen casilla en el formato: van en la fila libre de arriba (A6). */
+  const adicionales = EMPRESAS_COMUNICACIONES.filter(([k]) => !CELDA_EMPRESA[k])
+    .map(([k, nombre]) => `${(d.empresas || []).includes(k) ? '☒' : '☐'}  ${k === 'otro' && (d.empresas || []).includes('otro') && d.empresaOtra ? `OTRO: ${d.empresaOtra}` : nombre}`)
+  set('A6', adicionales.join('        '))
+  ws.getCell('A6').style = { ...ws.getCell('A7').style }
+
+  const [y, m, dia] = String(d.fechaSolicitud).split('-')
+  set('AA10', dia)
+  set('AB10', m)
+  set('AC10', y)
+
+  const largos = { A13: [d.descripcion, 21.75], A15: [d.pautas, 51.75], A17: [d.copy, 185.25], A19: [d.canales, 153] }
+  for (const [celda, [texto, minimo]] of Object.entries(largos)) {
+    set(celda, texto)
+    const c = ws.getCell(celda)
+    c.alignment = { horizontal: 'left', vertical: 'top', wrapText: true }
+    ws.getRow(Number(celda.slice(1))).height = altoPara(texto, minimo)
+  }
+  set('A21', d.solicitanteNombre)
+  set('O21', d.areaSolicitante)
+  set('X21', d.nombreProyecto)
+  set('Z22', fechaLarga(d.fechaPublicacion))
+  /* El número de la solicitud va en la franja de página del encabezado. */
+  set('AB3', `No. ${sol.numero}`)
+
+  return Buffer.from(await wb.xlsx.writeBuffer())
+}
+
 export const GENERADORES = {
+  comunicaciones: { fn: comunicaciones, nombre: (s) => `Solicitud de Comunicaciones ${s.numero}.xlsx` },
   ausentismo: { fn: (sol) => excelAusentismo(sol.datos, sol.aprobaciones), nombre: (s) => `FT-OP-76 Ausentismo ${s.numero}.xlsx` },
   informe_ingreso: { fn: informeIngreso, nombre: (s) => `FT-OP-10 Informe de Ingreso ${s.numero}.xlsx` },
   orden_servicio: { fn: ordenServicio, nombre: (s) => `FT-OP-03 Orden de Servicio ${s.numero}.xlsx` },

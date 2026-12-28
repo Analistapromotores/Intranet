@@ -14,10 +14,7 @@ const slides = [
     accent: 'resultados',
     text: 'Encuentra aquí herramientas, información y servicios para hacer tu día a día más fácil y eficiente.',
     img: equipo,
-    fit: 'contain',
-    pos: 'center',
-    pad: '0 0 0 70px', // deja libre la franja diagonal del panel azul, que tapaba el inicio del lema
-    bg: '#ffffff',
+    pos: 'center 30%',
   },
   {
     id: 'calidad',
@@ -40,7 +37,7 @@ const slides = [
     accent: 'aquí',
     text: 'Conoce la casa de Gestión y Servicios, el lugar desde donde apoyamos el talento humano de nuestros clientes.',
     img: sede,
-    pos: 'center 13%',
+    pos: 'left center',
   },
 ]
 

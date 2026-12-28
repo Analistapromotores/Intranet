@@ -69,6 +69,7 @@ export const PASOS = [
   },
 ]
 
+/* El video de fondo del héroe es el de socialización: se busca por nombre para no depender del orden de la lista. */
 export const HISTORIAS = {
   destacado: {
     src: `${MEDIA}video-promocional.mp4`,
@@ -79,6 +80,13 @@ export const HISTORIAS = {
     texto: 'Una mirada cercana al propósito de fortalecer las unidades productivas del departamento.',
   },
   videos: [
+    {
+      src: `${MEDIA}fin-de-anio-2026.mp4`,
+      poster: `${MEDIA}fin-de-anio-2026.jpg`,
+      titulo: 'Fin de año 2026 · Quindío Emprendedor',
+      etiqueta: 'Fin de año',
+      ratio: '9 / 16',
+    },
     {
       src: `${MEDIA}video-promocional.mp4`,
       poster: `${MEDIA}video-promocional.webp`,

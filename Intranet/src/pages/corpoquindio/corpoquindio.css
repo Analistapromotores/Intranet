@@ -1445,8 +1445,8 @@
   background: var(--qe-cream-soft);
 }
 .qe-video-folders--vertical {
-  grid-template-columns: repeat(2, minmax(180px, 260px));
-  max-width: 620px;
+  grid-template-columns: repeat(3, minmax(180px, 260px));
+  max-width: 900px;
 }
 .qe-video-folders--horizontal {
   grid-template-columns: repeat(2, minmax(280px, 430px));

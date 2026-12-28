@@ -12,6 +12,7 @@ import {
   IconHeadset,
   IconNews,
   IconShield,
+  IconMedicalCross,
 } from '../components/Icons.jsx'
 import { GLPI_URL } from '../config.js'
 import { PLATAFORMAS } from './plataformas.js'
@@ -20,14 +21,14 @@ import { PLATAFORMAS } from './plataformas.js'
    `accent` define el color del icono en los accesos rápidos (azul | rojo).
    `plataforma`: al pasar el ratón por el ítem del menú aparece «Ir a la plataforma».
    `quickAccess: false` deja el ítem solo en el menú, fuera de la fila de accesos.
-   En los accesos rápidos solo van: Solicitudes, Extensiones, Cumpleaños y GLPI. */
+   En los accesos rápidos solo van: Solicitudes, Extensiones, Cumpleaños y Soporte TI. */
 export const navItems = [
   { id: 'inicio', label: 'Inicio', href: '#inicio', Icon: IconHome, accent: 'blue', quickAccess: false },
   { id: 'solicitudes', label: 'Solicitudes', href: '#solicitudes', Icon: IconFileText, accent: 'blue' },
   { id: 'noticias', label: 'Noticias', href: '#noticias', Icon: IconNews, accent: 'blue', quickAccess: false },
   { id: 'cumpleanos', label: 'Cumpleaños', href: '#cumpleanos', Icon: IconCake, accent: 'red' },
-  /* `menu: false`: el GLPI ya tiene su botón al pie del menú, aquí solo va en los accesos. */
-  { id: 'glpi', label: 'GLPI', href: GLPI_URL, Icon: IconHeadset, accent: 'blue', external: true, menu: false },
+  /* `menu: false`: el Soporte TI ya tiene su botón al pie del menú, aquí solo va en los accesos. */
+  { id: 'glpi', label: 'Soporte TI', href: GLPI_URL, Icon: IconHeadset, accent: 'blue', external: true, menu: false },
 
   /* Proyectos agrupados por la empresa que los ejecuta (`grupo`): el menú lateral pinta un encabezado por empresa.
      Quedan en el menú, fuera de la fila de accesos rápidos. */
@@ -42,6 +43,7 @@ export const navItems = [
 
   /* Directorio: siempre de último en el menú. */
   /* Solo para el rol TI (y admin): alertas y seguimiento. */
+  { id: 'incapacidades', label: 'Incapacidades', href: '#incapacidades', Icon: IconMedicalCross, accent: 'red', quickAccess: false, roles: ['incapacidades', 'admin'] },
   { id: 'ti', label: 'Panel TI', href: '#ti', Icon: IconShield, accent: 'blue', quickAccess: false, roles: ['ti', 'admin'] },
   { id: 'extensiones', label: 'Extensiones', href: '#extensiones', Icon: IconPhone, accent: 'blue' },
 ]

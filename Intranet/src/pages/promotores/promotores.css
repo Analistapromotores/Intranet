@@ -141,7 +141,7 @@
 .mcb-video__frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mcb-video__body { padding: 20px 24px 24px; }
 .mcb-video__body h3 { margin: 0; color: #fff; font-size: 21px; }
-.mcb-video--sismo .mcb-video__body h3 { color: #ffd166; }
+.mcb-video--fin-anio .mcb-video__body h3 { color: #ffd166; }
 .mcb-video__body p { margin: 8px 0 0; color: #cfe6de; font-size: 14.5px; line-height: 1.65; }
 
 /* ---------- Equipo ---------- */
@@ -306,7 +306,7 @@
 .mcb-video__frame { padding: 10px 10px 0; }
 .mcb-video__frame .vp { border-radius: 20px; }
 .mcb-video__tag { position: absolute; z-index: 3; top: 22px; left: 22px; padding: 5px 14px; border-radius: 999px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .45); color: #fff; font-size: 12px; font-weight: 700; backdrop-filter: blur(10px); pointer-events: none; }
-.mcb-video--sismo .mcb-video__tag { background: rgba(255, 209, 102, .3); }
+.mcb-video--fin-anio .mcb-video__tag { background: rgba(255, 209, 102, .3); }
 @media (prefers-reduced-motion: reduce) {
   .mcb-hero__text > *, .mcb-hero__disc, .mcb-hero__skyline, .mcb-marquee__track, .mcb-sec--videos, .mcb-leaf, .mcb-video::before, .mcb-hero__sticker, .mcb-equipo__bella { animation: none; }
   .mcb [data-reveal='left'], .mcb [data-reveal='right'] { transform: none; }

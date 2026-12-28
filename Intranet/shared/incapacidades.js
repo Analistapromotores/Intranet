@@ -17,6 +17,12 @@ export const CASOS_INCAPACIDAD = [
   { id: 'paternidad', titulo: 'Licencia de paternidad', docs: ['Certificado de licencia.', 'Historia clínica o soporte correspondiente.', 'Registro civil de nacimiento.', 'Certificado de nacido vivo.'] },
 ]
 
+/* EPS de la matriz de seguimiento (hoja «DATOS BASICOS»). El servidor lee la lista vigente de la hoja; esta es la de respaldo. */
+export const EPS_RESPALDO = [
+  'AIC', 'ASMET SALUD ESS', 'CAJACOPI', 'CAPRESOCA EPS', 'COMFENALCO', 'COMPENSAR EPS', 'COOSALUD ESS', 'EMSSANAR SAS', 'EPS SANITAS', 'EPS SURA',
+  'FAMISANAR', 'FOSYGA', 'MALLAMAS', 'NUEVA EPS', 'S.O.S.', 'SALUD TOTAL', 'SAVIA SALUD EPS', 'MUTUAL SER EPS', 'CAPITAL SALUD',
+]
+
 /* Asunto y mensaje que se proponen al elegir el tipo (la persona puede cambiarlos). */
 export function plantillaIncapacidad(casoId, { nombre = '', identificacion = '' } = {}) {
   const caso = CASOS_INCAPACIDAD.find((c) => c.id === casoId)

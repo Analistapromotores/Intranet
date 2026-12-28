@@ -123,22 +123,17 @@
 .tp-cierre__play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 84px; height: 84px; padding-left: 5px; border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%; background: linear-gradient(145deg, #ff8a3d, #e0580f); color: #fff; cursor: pointer; transform: translate(-50%, -50%); box-shadow: 0 14px 34px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .45); animation: tp-late 1.8s ease-in-out infinite; }
 .tp-cierre__play:hover, .tp-cierre__play:focus-visible { background: linear-gradient(145deg, #ffa05e, #f26522); }
 @keyframes tp-late { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.09); } }
-.tp-cierre__pie { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding-right: 130px; }
+.tp-cierre__pie { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
 .tp-cierre__pie img { height: 36px; padding: 4px 10px; border-radius: 12px; background: rgba(255, 255, 255, .94); }
 .tp-cierre__btn { padding: 11px 22px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #f5b72b); color: #7a3b00; font-weight: 800; text-decoration: none; box-shadow: 0 8px 18px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .7); transition: transform .2s; }
 .tp-cierre__btn:hover, .tp-cierre__btn:focus-visible { transform: translateY(-2px); }
 .tp-cierre__x { position: absolute; right: 14px; top: 12px; z-index: 5; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255, 255, 255, .4); border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
 .tp-cierre__x:hover, .tp-cierre__x:focus-visible { background: rgba(255, 255, 255, .34); }
-.tp-cierre__castor { position: absolute; right: -58px; bottom: -60px; z-index: 6; width: 186px; pointer-events: none; animation: tp-brinca 3.4s ease-in-out infinite; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .5)); }
-.tp-cierre__castor img { display: block; width: 100%; height: auto; }
-@media (max-width: 1040px) { .tp-cierre__castor { display: none; } .tp-cierre__pie { padding-right: 0; } }
 @media (max-width: 760px) {
   .tp-cierre__panel { padding: 30px 16px 18px; }
-  .tp-cierre__pie { padding-right: 0; }
-  .tp-cierre__castor { display: none; }
   .tp-cierre__play { width: 64px; height: 64px; }
 }
-@media (prefers-reduced-motion: reduce) { .tp-cierre__marco, .tp-cierre__castor, .tp-cierre__play, .tp-cierre__est { animation: none; } .tp-cierre__confeti, .tp-cierre__nieve { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-cierre__marco, .tp-cierre__play, .tp-cierre__est { animation: none; } .tp-cierre__confeti, .tp-cierre__nieve { display: none; } }
 
 /* ---------- Personajes festivos en las tarjetas de proyecto (inicio) ---------- */
 .proj--fiestas { position: relative; overflow: visible; }

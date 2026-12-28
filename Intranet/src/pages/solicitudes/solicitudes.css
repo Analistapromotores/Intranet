@@ -471,3 +471,21 @@
 .sv-lookup { align-items: end; }
 .sv-lookup .sv-btn { height: 46px; }
 .sv-lookup__help { grid-column: 1 / -1; margin-top: -4px; }
+
+/* Actualizar una solicitud ya registrada */
+.sv-req__upd { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-weight: 700; color: #0b6b3a; }
+.sv-req__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.sv-update { display: grid; gap: 16px; }
+.sv-update__pie { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.sv-alert--ok { border: 1px solid #b7e4c7; background: #effaf3; color: #0b6b3a; }
+
+/* Lista con búsqueda (EPS) */
+.sv-combo { position: relative; }
+.sv-combo__lista { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 6px; list-style: none; max-height: 260px; overflow: auto; background: #fff; border: 1px solid var(--line, #dfe5ef); border-radius: 12px; box-shadow: 0 14px 34px rgba(15, 35, 70, .16); }
+.sv-combo__lista li { padding: 10px 12px; border-radius: 8px; font-size: 14.5px; cursor: pointer; color: #1b2a44; }
+.sv-combo__lista li.is-activa { background: #eaf1fc; }
+.sv-combo__lista li.is-otra { border-top: 1px dashed #d5deed; margin-top: 4px; color: #0b3c8a; }
+.sv-combo__lista li small { color: #6b7a93; }
+/* La lista del buscador de EPS debe poder salirse de la tarjeta de la sección. */
+.sv-section:has(.sv-combo) { overflow: visible; }
+.sv-section:has(.sv-combo) .sv-section__head { border-radius: 18px 18px 0 0; }

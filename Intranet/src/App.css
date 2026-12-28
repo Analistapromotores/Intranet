@@ -611,10 +611,15 @@
   width: 26px;
   background: var(--red-accent);
 }
+/* La foto empieza donde termina la franja diagonal del panel azul (no queda nada tapado): su borde izquierdo
+   se recorta con la misma inclinación (--hero-corte) y las dos franjas de color van sobre esa línea. */
+.hero {
+  --hero-corte: 62px;
+}
 .hero__right {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 60%;
+  width: calc(54% + var(--hero-corte));
   overflow: hidden;
 }
 .hero__img {
@@ -623,21 +628,22 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  clip-path: polygon(var(--hero-corte) 0, 100% 0, 100% 100%, 0 100%);
 }
 .hero__stripe {
   position: absolute;
   top: -24px;
   bottom: -24px;
-  transform: skewX(-14deg);
+  transform: skewX(-10deg);
   z-index: 3;
 }
 .hero__stripe--red {
-  left: -26px;
+  left: 0;
   width: 18px;
   background: var(--red);
 }
 .hero__stripe--blue {
-  left: -6px;
+  left: 21px;
   width: 7px;
   background: var(--blue-bright);
   opacity: 0.85;
@@ -1272,6 +1278,9 @@ button.cal__day {
     width: 100%;
     height: 200px;
   }
+  .hero__img {
+    clip-path: none;
+  }
   .hero__stripe {
     display: none;
   }
@@ -1691,3 +1700,14 @@ button.cal__day {
 /* Encabezado de empresa en el menú lateral; en el menú superior (escritorio) no hay sitio y se oculta. */
 .side__group { margin: 12px 4px 2px; padding: 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); list-style: none; }
 @media (min-width: 961px) { .side--top .side__group { display: none; } }
+
+/* «Ver como usuario público» / «Volver a mi panel»: botón de cambio de vista, aparte del resto del menú. */
+.side__item--vista { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.16); list-style: none; }
+.side__item--vista:first-child { margin-top: 0; padding-top: 0; margin-bottom: 6px; padding-bottom: 8px; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+.side__link--vista { width: 100%; border: 1.5px dashed rgba(255, 255, 255, 0.4); background: transparent; font: inherit; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; color: #fff; }
+.side__link--vista:hover { border-color: #ffb020; background: rgba(255, 176, 32, 0.14); }
+.side__link--vista:focus-visible { outline: 2px solid #ffb020; outline-offset: 2px; }
+@media (min-width: 961px) {
+  .side--top .side__item--vista, .side--top .side__item--vista:first-child { margin: 0 0 0 8px; padding: 0; border: 0; align-self: center; }
+  .side--top .side__link--vista { width: auto; border-radius: 999px; padding: 8px 14px; border-bottom: 1.5px dashed rgba(255, 255, 255, 0.4); }
+}

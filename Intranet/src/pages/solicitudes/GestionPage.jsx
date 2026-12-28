@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ESTADOS, TIPOS, formatoFecha, formatoPesos } from '../../../shared/solicitudes.js'
 import { api } from './api.js'
+import { sesionCerrada } from '../../lib/useSession.js'
 import { Aprobaciones, Modal, PageHeader, StatusBadge } from './ui.jsx'
 import { IconDownload, IconList, IconLock, IconLogout, IconMail, IconRefresh, IconSearch } from './icons.jsx'
 
@@ -84,7 +85,7 @@ function Panel({ user, onLogout }) {
     <div className="sv">
       <PageHeader crumbs={[['Solicitudes', '#solicitudes'], ['Gestión']]} eyebrow="Panel de gestión" title="Solicitudes recibidas" icon={IconList}>
         <span className="sv-head__user">Hola, <b>{user.name || user.username}</b></span>
-        <button type="button" className="sv-btn sv-btn--light" onClick={async () => { await api.logout().catch(() => {}); onLogout() }}><IconLogout width={18} height={18} /> Salir</button>
+        <button type="button" className="sv-btn sv-btn--light" onClick={async () => { await api.logout().catch(() => {}); onLogout(); sesionCerrada() }}><IconLogout width={18} height={18} /> Salir</button>
       </PageHeader>
       <div className="sv-wrap sv-page">
         <ul className="sv-kpis">
@@ -101,7 +102,7 @@ function Panel({ user, onLogout }) {
           </label>
           <select className="sv-input sv-select sv-select--sm" value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Filtrar por tipo">
             <option value="">Todos los tipos</option>
-            {Object.entries(TIPOS).map(([k, t]) => <option key={k} value={k}>{t.nombre}</option>)}
+            {Object.entries(TIPOS).filter(([k]) => user.role === 'ti' || user.role === 'admin' || k === 'comunicaciones').map(([k, t]) => <option key={k} value={k}>{t.nombre}</option>)}
           </select>
           <select className="sv-input sv-select sv-select--sm" value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Filtrar por estado">
             <option value="">Todos los estados</option>
@@ -162,7 +163,7 @@ const ETIQUETAS = {
   telefono: 'Teléfono', direccion: 'Dirección', correo: 'Correo', auxilioTransporte: 'Auxilio de transporte', solicitanteNombre: 'Solicitante',
   solicitanteCargo: 'Cargo del solicitante', solicitanteCorreo: 'Correo del solicitante', responsableNombre: 'Responsable de contratación',
   responsableCargo: 'Cargo del responsable', justificacion: 'Justificación', ciudadSede: 'Ciudad o sede', tipoContratacion: 'Tipo de contratación',
-  formacion: 'Formación', documento: 'Documento', area: 'Área', fechaRequerida: 'Fecha requerida', solicitanteDocumento: 'Cédula del solicitante', caso: 'Tipo', asunto: 'Asunto', enlaces: 'Enlaces', fechaDevolucion: 'Fecha de devolución', observacion: 'Observación',
+  formacion: 'Formación', documento: 'Documento', area: 'Área', fechaRequerida: 'Fecha requerida', solicitanteDocumento: 'Cédula del solicitante', empresas: 'Empresa', descripcion: 'Descripción', pautas: 'Pautas de marca', copy: 'Copy (mensaje)', canales: 'Canales y tácticas', areaSolicitante: 'Área solicitante', nombreProyecto: 'Proyecto', fechaPublicacion: 'Publicación', eps: 'EPS', caso: 'Tipo', asunto: 'Asunto', enlaces: 'Enlaces', fechaDevolucion: 'Fecha de devolución', observacion: 'Observación',
 }
 const LEGIBLE = (k) => ETIQUETAS[k] || k.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase())
 
@@ -205,8 +206,10 @@ function Detalle({ s, onClose, onChange }) {
         <div className="sv-detail__bar">
           <StatusBadge estado={s.estado} />
           <span className="sv-muted">Registrada {fechaCorta(s.creada)} por {s.solicitante}</span>
+          {s.modificada && <span className="sv-muted"><b>Actualizado el: {fechaCorta(s.modificada)}</b></span>}
           <span className="sv-detail__actions">
             {s.archivo && <a className="sv-btn sv-btn--ghost sv-btn--sm" href={api.archivoUrl(s.id)}><IconDownload width={16} height={16} /> Excel</a>}
+            {s.archivoPdf && <a className="sv-btn sv-btn--ghost sv-btn--sm" href={api.archivoUrl(s.id, 'pdf')}><IconDownload width={16} height={16} /> PDF</a>}
             <button type="button" className="sv-btn sv-btn--ghost sv-btn--sm" onClick={reenviar} disabled={Boolean(busy)}><IconRefresh width={16} height={16} /> {busy === 'reenviar' ? 'Procesando…' : 'Reenviar correo'}</button>
           </span>
         </div>
@@ -215,6 +218,13 @@ function Detalle({ s, onClose, onChange }) {
           <p className={`sv-callout sv-callout--${s.correo.estado === 'enviado' ? 'ok' : s.correo.estado === 'error' ? 'error' : 'warn'}`}>
             <IconMail width={18} height={18} />
             <span>{s.correo.canal === 'hoja' ? 'Registro' : 'Correo'} {CORREO[s.correo.estado]?.[0].toLowerCase()} · {fechaCorta(s.correo.fecha)}{s.correo.detalle ? ` · ${s.correo.detalle}` : ''}</span>
+          </p>
+        )}
+
+        {s.matriz && (
+          <p className={`sv-callout sv-callout--${s.matriz.estado === 'enviado' ? 'ok' : 'error'}`}>
+            <IconMail width={18} height={18} />
+            <span>{s.matriz.estado === 'enviado' ? `Anotada en la matriz de incapacidades (FT-OP-35) · pestaña «${s.matriz.pestana}», fila ${s.matriz.fila}, No. ${s.matriz.no}` : `No se anotó en la matriz de incapacidades (FT-OP-35): ${s.matriz.detalle || 'error'}. Usa «Reenviar» para intentarlo de nuevo.`}</span>
           </p>
         )}
 

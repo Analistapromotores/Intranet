@@ -8,10 +8,11 @@ import GestionPage from './GestionPage.jsx'
 import SalasPage from './SalasPage.jsx'
 import AusentismoPage from './AusentismoPage.jsx'
 import IncapacidadesPage from './IncapacidadesPage.jsx'
+import ComunicacionesPage from './ComunicacionesPage.jsx'
 import AprobacionPage from './AprobacionPage.jsx'
 import { PageHeader } from './ui.jsx'
 import { FOTOS, MARCA } from './brand.js'
-import { IconArrowRight, IconCheckCircle, IconClipboard, IconCalendarPlus, IconClock, IconHeadset, IconMedical, IconUserClock, IconLaptop, IconList, IconLock, IconSearch, IconSend, IconUserCheck, IconUserSearch } from './icons.jsx'
+import { IconArrowRight, IconCheckCircle, IconClipboard, IconCalendarPlus, IconClock, IconFileText, IconHeadset, IconMedical, IconUserClock, IconLaptop, IconList, IconLock, IconSearch, IconSend, IconUserCheck, IconUserSearch } from './icons.jsx'
 import './solicitudes.css'
 import './brand.css'
 
@@ -31,6 +32,7 @@ export default function SolicitudesPage({ hash }) {
     case 'solicitudes-salas': return <SalasPage />
     case 'solicitudes-ausentismo': return <AusentismoPage />
     case 'solicitudes-incapacidades': return <IncapacidadesPage />
+    case 'solicitudes-comunicaciones': return <ComunicacionesPage />
     default:
       /* Enlace personal de los correos de aprobación: #solicitudes-aprobar-<clave>-<aprobar|rechazar> */
       if (hash.startsWith('solicitudes-aprobar-')) return <AprobacionPage hash={hash} />
@@ -41,7 +43,7 @@ export default function SolicitudesPage({ hash }) {
 const SERVICIOS = [
   {
     href: '#solicitudes-personal',
-    photo: FOTOS.equipoBanner,
+    photo: FOTOS.busquedaPersonal,
     icon: IconUserSearch,
     tone: 'blue',
     title: 'Búsqueda de personal',
@@ -56,7 +58,7 @@ const SERVICIOS = [
     tone: 'violet',
     title: 'Soporte IT',
     text: 'Encuentra información y accede al canal oficial para registrar solicitudes e incidentes relacionados con tecnología.',
-    meta: 'Canal oficial: GLPI',
+    meta: 'Canal oficial: Soporte TI',
     cta: 'Ir a Soporte IT',
   },
   {
@@ -71,7 +73,7 @@ const SERVICIOS = [
   },
   {
     href: '#solicitudes-salas',
-    photo: FOTOS.equipoOficina,
+    photo: FOTOS.reservaSalas,
     icon: IconCalendarPlus,
     tone: 'red',
     title: 'Reserva de salas',
@@ -81,7 +83,7 @@ const SERVICIOS = [
   },
   {
     href: '#solicitudes-ausentismo',
-    photo: FOTOS.equipoBanner,
+    photo: FOTOS.ausentismoLaboral,
     icon: IconUserClock,
     tone: 'blue',
     title: 'Ausentismo laboral',
@@ -98,6 +100,16 @@ const SERVICIOS = [
     text: 'Elige el tipo de incapacidad o licencia, redacta tu correo y envíalo con tus documentos a Talento Humano.',
     meta: 'General, laboral, tránsito, maternidad y paternidad',
     cta: 'Enviar incapacidad',
+  },
+  {
+    href: '#solicitudes-comunicaciones',
+    photo: FOTOS.equipoOficina,
+    icon: IconFileText,
+    tone: 'violet',
+    title: 'Comunicaciones',
+    text: 'Pide piezas gráficas y apoyo de comunicaciones: describe el trabajo, el mensaje y la fecha de publicación.',
+    meta: 'Diseño gráfico · Llega a sistemas y a diseño',
+    cta: 'Hacer una solicitud',
   },
 ]
 
@@ -137,7 +149,7 @@ function Inicio() {
           <ul>
             <li><IconClipboard width={22} height={22} /><span><b>Formatos oficiales</b>Orden de Servicio FT-OP-03 e Informe de Ingreso FT-OP-10, generados automáticamente.</span></li>
             <li><IconClock width={22} height={22} /><span><b>Trazabilidad</b>Cada solicitud tiene número, estado e historial de cambios.</span></li>
-            <li><IconHeadset width={22} height={22} /><span><b>Canal oficial de TI</b>Los casos de tecnología se registran y siguen en GLPI.</span></li>
+            <li><IconHeadset width={22} height={22} /><span><b>Canal oficial de TI</b>Los casos de tecnología se registran y siguen en Soporte TI.</span></li>
           </ul>
         </section>
 
@@ -219,7 +231,7 @@ function PersonalPage() {
         title="Búsqueda de personal"
         lead="Realiza solicitudes para encontrar el candidato requerido para un cargo mediante un formulario sencillo, organizado y centralizado."
         icon={IconUserSearch}
-        photo={FOTOS.equipoOficina}
+        photo={FOTOS.busquedaPersonal}
       />
       <div className="sv-wrap sv-page">
         <ol className="sv-journey" aria-label="Orden del proceso">

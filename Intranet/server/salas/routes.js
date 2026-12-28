@@ -7,7 +7,7 @@ import { ROOT } from '../config.js'
 import { dataPath, readJson, update } from '../store.js'
 import { limitador } from '../seguridad.js'
 import { leerAprobadores, resolverJefe } from '../solicitudes/aprobadores.js'
-import { MAX_COLABORADORES, MOTIVOS, etiquetaJefe, SALAS, minutos, seCruzan, validarAusentismo, validarEvento, validarReserva } from '../../shared/salas.js'
+import { MAX_COLABORADORES, etiquetaJefe, motivoEtiqueta, SALAS, minutos, seCruzan, validarAusentismo, validarEvento, validarReserva } from '../../shared/salas.js'
 
 const FILE = dataPath('reservas.json')
 
@@ -48,7 +48,7 @@ const vista = (r, completo = true) => ({
 /* La plantilla trae el formato dos veces en la misma hoja (filas 1-27 y 34-60): solo se usa la primera y se borra el resto. */
 const COPIAS = [0]
 const ULTIMA_FILA = 27
-const CASILLA_MOTIVO = { cita: 'C', diligencia: 'F', calamidad: 'I', empresarial: 'K', licencia: 'M' }
+const CASILLA_MOTIVO = { cita: 'C', diligencia: 'F', calamidad: 'I', empresarial: 'K', ausentismo: 'M', licencia: 'M' }
 const fechaExcel = (iso) => {
   const [y, m, d] = String(iso).split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d))
@@ -74,6 +74,12 @@ export async function excelAusentismo(d, aprobaciones = []) {
     const fecha = (col, fila, iso) => { const c = ws.getCell(`${col}${fila + o}`); c.value = fechaExcel(iso); c.numFmt = 'dd/mm/yyyy' }
     fecha('L', 5, d.fechaSolicitud)
     set(CASILLA_MOTIVO[d.motivo], 7, 'X')
+    /* La casilla «Licencia» del formato se renombra a «Ausentismo laboral» (las solicitudes antiguas con licencia conservan su rótulo). */
+    const rotulo = ws.getCell(`L${7 + o}`)
+    rotulo.value = d.motivo === 'licencia' ? 'Licencia' : 'Ausentismo\nlaboral'
+    rotulo.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+    rotulo.font = { ...(rotulo.font || {}), size: 8 }
+    ws.getRow(7 + o).height = 24
     set('C', 8, d.descripcion)
     set(d.soporte === 'si' ? 'L' : 'M', 9, 'X')
     fecha('C', 10, d.fechaInicio)
@@ -94,7 +100,8 @@ export async function excelAusentismo(d, aprobaciones = []) {
     const celdaJefe = ws.getCell(`A${26 + o}`)
     celdaJefe.value = [etiquetaJefe(d) && `Área: ${etiquetaJefe(d)}`, ...lineasAprobacion(aprobaciones)].filter(Boolean).join('\n')
     celdaJefe.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
-    celdaJefe.font = { ...(celdaJefe.font || {}), size: 9 }
+    /* La plantilla trae esta celda con letra casi blanca (F2F2F2): se fuerza negro para que se lean las aprobaciones. */
+    celdaJefe.font = { ...(celdaJefe.font || {}), size: 9, color: { argb: 'FF000000' } }
   }
   return Buffer.from(await wb.xlsx.writeBuffer())
 }
@@ -219,7 +226,7 @@ export function salasRouter({ sesionOpcional }) {
     if (Object.keys(errores).length) return res.status(400).json({ error: 'Revisa los campos marcados.', fields: errores })
     d.jefe = resolverJefe(d, await leerAprobadores())
     const buffer = await excelAusentismo(d)
-    const motivo = MOTIVOS.find(([k]) => k === d.motivo)[1]
+    const motivo = motivoEtiqueta(d.motivo)
     const nombre = `FT-OP-76 Ausentismo ${motivo} ${fechaTexto(d.fechaInicio).replace(/\//g, '-')}.xlsx`
     res.set({
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

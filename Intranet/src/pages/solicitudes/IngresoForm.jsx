@@ -156,7 +156,7 @@ export default function IngresoForm() {
         title="Informe de Ingreso"
         lead="Registra la información de la persona seleccionada para iniciar el proceso de contratación y generar el informe de ingreso."
         icon={IconUserCheck}
-        photo={FOTOS.equipoOficina}
+        photo={FOTOS.busquedaPersonal}
       />
       <div className="sv-wrap sv-page">
         <FormWizard form={form} steps={steps} labels={LABELS} review={review} correoSolicitante={(x) => x.solicitanteCorreo} volverHref="#solicitudes-personal" aside={<FormAside code="FT-OP-10" tips={['Documento de identidad de la persona seleccionada', 'Salario y auxilio de transporte acordados', 'Centro de costo que asume el pago', 'Nombre y cargo de quien hará la contratación']} photo={FOTOS.equipoBanner} />} />

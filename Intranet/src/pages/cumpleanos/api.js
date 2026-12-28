@@ -44,6 +44,23 @@ export const api = {
   firmarDeseo: (id, wid, datos) => request(`/birthdays/${id}/wishes/${wid}`, { method: 'PATCH', body: datos }),
   deseosAdmin: (id) => request(`/admin/people/${id}/wishes`),
   borrarDeseo: (wid) => request(`/admin/wishes/${wid}`, { method: 'DELETE' }),
+  hojaCumpleanos: (refrescar = false) => request(`/admin/cumpleanos/hoja${refrescar ? '?refrescar=1' : ''}`),
+  aplicarCumpleanos: (filas) => request('/admin/cumpleanos/aplicar', { method: 'POST', body: { filas } }),
+}
+
+/* Foto de la carpeta de Drive, servida por la plataforma (el navegador no entra a Drive). */
+export const fotoDeDrive = (id, ancho = 400) => `/api/admin/cumpleanos/foto/${encodeURIComponent(id)}?w=${ancho}`
+
+/* Descarga una foto de Drive y la deja lista para guardar: cuadrada, 480 px, WebP. */
+export async function prepararFotoDeDrive(id) {
+  let res
+  try {
+    res = await fetch(fotoDeDrive(id, 900), { credentials: 'same-origin' })
+  } catch {
+    throw new Error('No hay conexión con el servidor de la intranet.')
+  }
+  if (!res.ok) throw new Error('No se pudo descargar la foto de Drive.')
+  return prepararFoto(await res.blob())
 }
 
 /* Recuerda en este navegador que ya felicitaste a alguien este año. */

@@ -149,19 +149,19 @@ export function CastorFiestas() {
     return () => window.removeEventListener('scroll', f)
   }, [])
   if (!activa || oculto || !esInicio(hash)) return null
-  const abrir = () => window.dispatchEvent(new CustomEvent('gys:cierre-infra'))
+  const abrir = () => window.dispatchEvent(new CustomEvent('gys:agradecimiento'))
   const ocultar = () => { setOculto(true); try { sessionStorage.setItem(CLAVE_CASTOR, '1') } catch { /* sin almacenamiento */ } }
   return (
-    <aside className={`tp-castor${escondido ? ' tp-castor--escondido' : ''}`} aria-label="Castor de Infraestructura con mensaje de fin de año">
+    <aside className={`tp-castor${escondido ? ' tp-castor--escondido' : ''}`} aria-label="Castor con el mensaje de fin de año">
       <button type="button" className="tp-castor__x" onClick={ocultar} aria-label="Ocultar al castor">×</button>
       <button type="button" className="tp-castor__globo" onClick={abrir}>
         <b>¡Felices fiestas!</b>
-        <span>Mira cómo cerramos en Infraestructura</span>
+        <span>Mira nuestro mensaje de fin de año</span>
       </button>
       <div className="tp-castor__escena">
         <Regalo className="tp-castor__regalo tp-castor__regalo--a" />
         <Regalo className="tp-castor__regalo tp-castor__regalo--b" color="#e5252f" oscuro="#8a0f18" claro="#ff8b90" />
-        <button type="button" className="tp-castor__img" onClick={abrir} aria-label="Ver cómo cerramos en Infraestructura">
+        <button type="button" className="tp-castor__img" onClick={abrir} aria-label="Ver el mensaje de agradecimiento de fin de año">
           <img src={castorNavidad} alt="" width="118" height="168" />
         </button>
       </div>

@@ -444,8 +444,8 @@ function VideoFondo() {
       <video
         ref={ref}
         className="qe-hero__video"
-        src={HISTORIAS.videos[1].src}
-        poster={HISTORIAS.videos[1].poster}
+        src={HISTORIAS.videos.find((v) => v.src.includes('socializacion')).src}
+        poster={HISTORIAS.videos.find((v) => v.src.includes('socializacion')).poster}
         muted
         loop
         playsInline

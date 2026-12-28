@@ -1,4 +1,4 @@
-import { IconRedInstagram, IconRedFacebook, IconRedLinkedin, IconRedYoutube } from '../components/SocialIcons.jsx'
+import { IconRedInstagram, IconRedFacebook, IconRedLinkedin, IconRedYoutube, IconRedTiktok } from '../components/SocialIcons.jsx'
 
 /* Icono de cada red social por su id. */
 export const ICONO_RED = {
@@ -6,4 +6,5 @@ export const ICONO_RED = {
   facebook: IconRedFacebook,
   linkedin: IconRedLinkedin,
   youtube: IconRedYoutube,
+  tiktok: IconRedTiktok,
 }

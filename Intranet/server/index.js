@@ -8,8 +8,11 @@ import path from 'node:path'
 import { DATA_DIR, MAIL, PROD, ROOT } from './config.js'
 import { dbListo, deleteBlob, readBlob, readJson, saveBlob, update, usaPostgres, writeJson } from './store.js'
 import { solicitudesRouter } from './solicitudes/routes.js'
+import { cargarCorreos } from './solicitudes/correos.js'
 import { salasRouter } from './salas/routes.js'
 import { noticiasRouter } from './noticias/routes.js'
+import { cumpleanosRouter } from './cumpleanos/routes.js'
+import { avisosRouter } from './avisos/routes.js'
 import { tiRouter, programarResumenDiario } from './ti/routes.js'
 import { canalCorreo } from './solicitudes/mailer.js'
 import { correoCuentaHoja, hojaActiva, hojaPrestamosActiva } from './solicitudes/sheets.js'
@@ -57,25 +60,38 @@ function getCookie(req, name) {
   const found = (req.headers.cookie || '').split(';').map((c) => c.trim()).find((c) => c.startsWith(name + '='))
   return found ? decodeURIComponent(found.slice(name.length + 1)) : null
 }
-function setSession(res, value, maxAgeSec) {
+function setSession(req, res, value, maxAgeSec) {
   const parts = [`${COOKIE}=${value}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAgeSec}`]
-  if (PROD) parts.push('Secure')
+  /* «Secure» solo cuando la conexión es HTTPS (detrás de nginx llega en X-Forwarded-Proto). Si se entra por HTTP plano
+     (por ejemplo por la IP del servidor), el navegador descartaba la cookie: el inicio de sesión «funcionaba» pero no se quedaba. */
+  if (PROD && req.secure) parts.push('Secure')
   res.setHeader('Set-Cookie', parts.join('; '))
 }
 
-/* Roles: 'gestor' (cumpleaños, solicitudes y noticias), 'ti' (además, alertas y seguimiento de TI)
-   y 'admin' (todo, más el control de accesos).
+/* Roles: 'gestor' (cumpleaños, solicitudes y noticias), 'ti' (además, alertas y seguimiento de TI),
+   'incapacidades' (seguimiento de las incapacidades y la matriz FT-OP-35) y 'admin' (todo, más el control de accesos).
    Los usuarios iniciales salen de variables de entorno; en desarrollo hay unos por defecto. */
-const ROLES = ['gestor', 'ti', 'admin']
+const ROLES = ['gestor', 'ti', 'incapacidades', 'admin']
 const rolDe = (u) => (ROLES.includes(u?.role) ? u.role : 'gestor')
 const sesion = (u) => ({ username: u.username, name: u.name, role: rolDe(u) })
 
 async function ensureUsers() {
   const users = await readJson(USERS_FILE, [])
   let cambios = false
+  /* RESTABLECER_CLAVES=true: las contraseñas de GESTOR_*, TI_* y ADMIN_* del entorno reemplazan a las guardadas.
+     Sirve cuando se cambió el .env pero el usuario ya existía en la base de datos (por defecto solo se crean los que faltan). */
+  const restablecer = String(process.env.RESTABLECER_CLAVES || '').trim().toLowerCase() === 'true'
   const asegurar = (username, password, name, role) => {
     if (!username || !password) return false
-    if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) return false
+    const existente = users.find((u) => u.username.toLowerCase() === username.toLowerCase())
+    if (existente) {
+      if (!restablecer) return false
+      existente.password = hashPassword(password)
+      existente.role = role
+      cambios = true
+      console.log(`[usuarios] contraseña de «${existente.username}» restablecida desde el entorno (quita RESTABLECER_CLAVES cuando ya puedas entrar).`)
+      return true
+    }
     users.push({ username, name, role, password: hashPassword(password) })
     cambios = true
     if (!PROD) console.log(`[usuarios] ${role} de desarrollo: ${username} / ${password}`)
@@ -85,6 +101,7 @@ async function ensureUsers() {
   asegurar(process.env.TI_USER || (PROD ? null : 'ti'), process.env.TI_PASSWORD || (PROD ? null : 'ti12345'), 'Equipo de TI', 'ti')
   asegurar(process.env.ADMIN_USER || (PROD ? null : 'admin'), process.env.ADMIN_PASSWORD || (PROD ? null : 'admin'), 'Administrador de la intranet', 'admin')
   if (cambios) await writeJson(USERS_FILE, users)
+  console.log(`[usuarios] con acceso: ${users.map((u) => `${u.username} (${rolDe(u)})`).join(', ') || 'ninguno'}`)
   if (!users.length) console.warn('[usuarios] Sin GESTOR_USER/GESTOR_PASSWORD ni ADMIN_USER/ADMIN_PASSWORD: nadie podrá iniciar sesión hasta definirlos.')
 }
 
@@ -193,10 +210,10 @@ app.use(cabeceras)
 app.use(compression())
 
 /* Tamaño máximo del cuerpo según el tipo de ruta: solo donde llegan imágenes se admiten cuerpos grandes. */
-app.use(['/api/admin/noticias', '/api/admin/people', '/api/admin/import'], express.json({ limit: '25mb' }))
+app.use(['/api/admin/noticias', '/api/admin/people', '/api/admin/import', '/api/admin/cumpleanos'], express.json({ limit: '25mb' }))
 app.use('/api/ti', express.json({ limit: '5mb' }))
 /* Ausentismo e incapacidades llevan archivos anexos en base64: hasta 18 MB de archivos (≈ 24 MB de texto). */
-app.use(['/api/solicitudes/ausentismo', '/api/solicitudes/incapacidad'], express.json({ limit: '28mb' }))
+app.use(['/api/solicitudes/ausentismo', '/api/solicitudes/incapacidad', '/api/solicitudes/comunicaciones', '/api/solicitudes/actualizar'], express.json({ limit: '28mb' }))
 app.use(['/api/solicitudes', '/api/documentos'], express.json({ limit: '2mb' }))
 app.use(express.json({ limit: '1mb' }))
 app.use('/api', mismoOrigen)
@@ -228,16 +245,6 @@ app.get('/api/health', async (_req, res) => {
 })
 
 const api = express.Router()
-
-/* Campañas de temporada: «Así cerramos en Infraestructura» dura 3 días desde la primera vez que alguien abre el sitio. */
-const CAMPANAS_FILE = path.join(DATA_DIR, 'campanas.json')
-const DIAS_CIERRE_INFRA = 3
-api.get('/campanas/cierre-infraestructura', async (_req, res) => {
-  const inicio = await update(CAMPANAS_FILE, {}, (d) => { d.cierreInfra ||= { inicio: new Date().toISOString() }; return d.cierreInfra.inicio })
-  const hasta = new Date(new Date(inicio).getTime() + DIAS_CIERRE_INFRA * 86400e3)
-  res.set('Cache-Control', 'no-store')
-  res.json({ activa: Date.now() < hasta.getTime(), hasta: hasta.toISOString() })
-})
 
 api.get('/birthdays', async (_req, res) => {
   const people = await readJson(PEOPLE_FILE, [])
@@ -309,16 +316,18 @@ api.post('/auth/login', async (req, res) => {
   const user = users.find((u) => u.username.toLowerCase() === nombre)
   const correcta = checkPassword(String(password || '').slice(0, 200), user ? user.password : HASH_FALSO)
   if (!user || !correcta) {
+    /* Solo al registro del servidor (nunca al navegador): ayuda a distinguir un usuario inexistente de una clave equivocada. */
+    console.warn(`[login] rechazado: ${user ? 'contraseña incorrecta' : 'el usuario no existe'} («${nombre}»)`)
     anotarFallo(ip, nombre)
     return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' })
   }
   fallos.delete(`${ip}|${nombre}`)
-  setSession(res, makeToken(user.username), SESSION_HOURS * 3600)
+  setSession(req, res, makeToken(user.username), SESSION_HOURS * 3600)
   res.json(sesion(user))
 })
 
-api.post('/auth/logout', (_req, res) => {
-  setSession(res, '', 0)
+api.post('/auth/logout', (req, res) => {
+  setSession(req, res, '', 0)
   res.json({ ok: true })
 })
 
@@ -350,6 +359,18 @@ api.get('/auth/me', sesionOpcional, (req, res) => {
 /* Solo TI y administradores. Se usa encadenado después de requireAuth. */
 function requireTi(req, res, next) {
   if (!['ti', 'admin'].includes(rolDe(req.user))) return res.status(403).json({ error: 'Esta sección es solo para el equipo de TI.' })
+  next()
+}
+
+/* Gestión de cumpleaños y noticias: gestor, TI y administradores. El perfil de incapacidades no entra aquí. */
+function requireGestion(req, res, next) {
+  if (!['gestor', 'ti', 'admin'].includes(rolDe(req.user))) return res.status(403).json({ error: 'Tu perfil no gestiona cumpleaños.' })
+  next()
+}
+
+/* Seguimiento de incapacidades: el rol «incapacidades» y los administradores. Datos de salud: nadie más. */
+function requireIncapacidades(req, res, next) {
+  if (!['incapacidades', 'admin'].includes(rolDe(req.user))) return res.status(403).json({ error: 'Esta sección es solo para quien lleva las incapacidades.' })
   next()
 }
 
@@ -435,7 +456,7 @@ api.put('/auth/password', requireAuth, async (req, res) => {
   res.json({ ok: true })
 })
 
-api.get('/admin/people', requireAuth, async (_req, res) => {
+api.get('/admin/people', requireAuth, requireGestion, async (_req, res) => {
   const people = await readJson(PEOPLE_FILE, [])
   const wishes = await readJson(WISHES_FILE, [])
   const { y } = hoyBogota()
@@ -443,13 +464,13 @@ api.get('/admin/people', requireAuth, async (_req, res) => {
 })
 
 /* Moderación del muro: el gestor ve todas las felicitaciones del año y puede borrar las que no correspondan. */
-api.get('/admin/people/:id/wishes', requireAuth, async (req, res) => {
+api.get('/admin/people/:id/wishes', requireAuth, requireGestion, async (req, res) => {
   const wishes = await readJson(WISHES_FILE, [])
   const { y } = hoyBogota()
   res.json(wishes.filter((w) => w.personId === req.params.id && w.year === y).reverse().map(wishView))
 })
 
-api.delete('/admin/wishes/:wid', requireAuth, async (req, res) => {
+api.delete('/admin/wishes/:wid', requireAuth, requireGestion, async (req, res) => {
   const hubo = await update(WISHES_FILE, [], (wishes) => {
     const idx = wishes.findIndex((w) => w.id === req.params.wid)
     if (idx === -1) return false
@@ -460,7 +481,7 @@ api.delete('/admin/wishes/:wid', requireAuth, async (req, res) => {
   res.json({ ok: true })
 })
 
-api.post('/admin/people', requireAuth, async (req, res) => {
+api.post('/admin/people', requireAuth, requireGestion, async (req, res) => {
   const { errors, value } = parsePerson(req.body)
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Revisa los campos marcados.', fields: errors })
   try {
@@ -473,7 +494,7 @@ api.post('/admin/people', requireAuth, async (req, res) => {
   }
 })
 
-api.put('/admin/people/:id', requireAuth, async (req, res) => {
+api.put('/admin/people/:id', requireAuth, requireGestion, async (req, res) => {
   const { errors, value } = parsePerson(req.body)
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Revisa los campos marcados.', fields: errors })
   try {
@@ -498,7 +519,7 @@ api.put('/admin/people/:id', requireAuth, async (req, res) => {
   }
 })
 
-api.patch('/admin/people/:id/published', requireAuth, async (req, res) => {
+api.patch('/admin/people/:id/published', requireAuth, requireGestion, async (req, res) => {
   const person = await update(PEOPLE_FILE, [], (people) => {
     const p = people.find((x) => x.id === req.params.id)
     if (!p) return null
@@ -510,7 +531,7 @@ api.patch('/admin/people/:id/published', requireAuth, async (req, res) => {
   res.json(adminView(person))
 })
 
-api.delete('/admin/people/:id', requireAuth, async (req, res) => {
+api.delete('/admin/people/:id', requireAuth, requireGestion, async (req, res) => {
   const gone = await update(PEOPLE_FILE, [], (people) => {
     const idx = people.findIndex((p) => p.id === req.params.id)
     return idx === -1 ? null : people.splice(idx, 1)[0]
@@ -522,7 +543,7 @@ api.delete('/admin/people/:id', requireAuth, async (req, res) => {
 })
 
 /* Carga masiva: filas ya interpretadas desde un CSV en el navegador. */
-api.post('/admin/import', requireAuth, async (req, res) => {
+api.post('/admin/import', requireAuth, requireGestion, async (req, res) => {
   const rows = Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 2000) : []
   const key = (p) => `${p.name.toLowerCase()}|${p.month}|${p.day}`
   const result = { added: 0, skipped: 0, errors: [] }
@@ -542,9 +563,11 @@ api.post('/admin/import', requireAuth, async (req, res) => {
 })
 
 app.use('/api', api)
-app.use('/api', solicitudesRouter({ requireAuth, requireAdmin }))
+app.use('/api', solicitudesRouter({ requireAuth, requireAdmin, requireTi, requireIncapacidades, requireGestion }))
 app.use('/api', salasRouter({ sesionOpcional }))
-app.use('/api', noticiasRouter({ requireAuth, sesionOpcional }))
+app.use('/api', noticiasRouter({ requireAuth, requireGestion, sesionOpcional }))
+app.use('/api', avisosRouter({ requireAuth, requireGestion }))
+app.use('/api', cumpleanosRouter({ requireAuth, requireGestion, peopleFile: PEOPLE_FILE, parsePerson, savePhoto, removePhoto }))
 app.use('/api', tiRouter({ requireAuth, requireTi }))
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }))
 
@@ -591,6 +614,7 @@ app.use(errorGlobal)
 process.on('unhandledRejection', (e) => console.error('[error] promesa sin manejar:', e?.stack || e))
 
 await ensureUsers()
+await cargarCorreos()
 if (PROD) {
   if (!process.env.SESSION_SECRET) console.warn('[config] Falta SESSION_SECRET: las sesiones se cierran en cada reinicio y no funcionan con varias instancias.')
   if (!usaPostgres) console.warn('[config] Falta DATABASE_URL: los datos se guardan en archivos y se pierden en cada despliegue si no hay volumen.')

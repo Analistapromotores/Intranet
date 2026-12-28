@@ -86,3 +86,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ps * { animation: none !important; transition: none !important; }
 }
+
+/* Video de fin de año */
+.ps-fin__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.ps-fin__grid .vp { border-radius: 20px; box-shadow: 0 24px 50px rgba(26, 34, 51, .18); }
+@media (max-width: 820px) { .ps-fin__grid { grid-template-columns: 1fr; } }

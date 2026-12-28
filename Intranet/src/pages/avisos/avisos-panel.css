@@ -1,0 +1,53 @@
+.avp { --avp-navy: #0b2447; --avp-blue: #143a6b; --avp-line: #dfe5ef; color: #1b2a44; padding-bottom: 48px; }
+.avp-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.avp-hero { padding: 34px 0 30px; border-radius: 0 0 22px 22px; background: linear-gradient(135deg, #0b2447, #143a6b 60%, #2f5f9e); color: #fff; }
+.avp-kicker { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .3px; color: rgba(255, 255, 255, .8); }
+.avp-hero h1 { margin: 0; color: #fff; font-size: clamp(26px, 3vw, 36px); }
+.avp-hero h1 span { color: #ffb020; }
+.avp-lead { margin: 8px 0 0; max-width: 70ch; color: rgba(255, 255, 255, .86); }
+.avp-main { display: grid; gap: 16px; padding-top: 20px; }
+.avp-muted { margin: 0; color: #66758f; font-size: 14px; }
+.avp-gate { display: grid; justify-items: center; gap: 12px; max-width: 560px; margin: 60px auto; padding: 28px; border: 1px solid var(--avp-line); border-radius: 16px; background: #fff; text-align: center; }
+.avp-atajos { display: flex; flex-wrap: wrap; gap: 8px; }
+.avp-atajos a { padding: 7px 14px; border: 1px solid var(--avp-line); border-radius: 999px; background: #fff; color: var(--avp-blue); font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.avp-atajos a:hover { border-color: #1769e8; color: #1769e8; }
+.avp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.avp-vacio { display: grid; justify-items: center; gap: 12px; padding: 40px 20px; border: 1px dashed #c8d5ea; border-radius: 18px; background: #fff; color: #66758f; text-align: center; }
+
+.av-lista { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.av-card { display: grid; grid-template-columns: 230px 1fr; overflow: hidden; border: 1px solid var(--avp-line); border-radius: 18px; background: #fff; }
+.av-card.is-pausado, .av-card.is-vencido { background: #f7f9fc; }
+.av-card.is-pausado .av-card__medio, .av-card.is-vencido .av-card__medio { opacity: .6; }
+.av-card__medio { position: relative; display: grid; place-items: center; min-height: 150px; background: #0b2447; color: rgba(255, 255, 255, .7); font-size: 13px; }
+.av-card__medio video, .av-card__medio img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.av-card__tipo { position: absolute; left: 10px; bottom: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11.5px; font-style: normal; font-weight: 700; }
+.av-card__cuerpo { display: grid; align-content: start; gap: 6px; padding: 14px 18px 16px; min-width: 0; }
+.av-card__cuerpo p { margin: 0; }
+.av-card__cuerpo h3 { margin: 0; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+.av-card__fechas { margin-left: 6px; color: #66758f; font-size: 12.5px; }
+.av-card__sub { color: #52627d; font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.av-card__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.av-peligro { color: #a10f19; }
+.av-peligro:hover { border-color: #e51d2a; color: #a10f19; background: #fff0f1; }
+
+.av-form { display: grid; gap: 14px; }
+.av-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.av-switch { align-self: end; }
+.av-drop { display: grid; gap: 4px; justify-items: center; padding: 26px 16px; border: 2px dashed #bfd0ea; border-radius: 16px; background: #f4f8fe; color: #52627d; font: inherit; text-align: center; cursor: pointer; }
+.av-drop:hover { border-color: #1769e8; background: #eaf2ff; }
+.av-drop b { color: #102a56; font-size: 15px; }
+.av-drop small { font-size: 12.5px; }
+.av-medio { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--avp-line); border-radius: 14px; background: #f7f9fc; }
+.av-medio video, .av-medio img { display: block; width: 100%; max-height: 150px; border-radius: 10px; object-fit: cover; background: #0b2447; }
+.av-medio__info { display: grid; gap: 4px; min-width: 0; }
+.av-medio__info small { color: #66758f; }
+.av-avance { display: grid; gap: 4px; }
+.av-avance progress { width: 100%; height: 10px; accent-color: #1769e8; }
+.av-avance span { color: #52627d; font-size: 13px; }
+
+@media (max-width: 720px) {
+  .av-card { grid-template-columns: 1fr; }
+  .av-card__medio { min-height: 160px; }
+  .av-fila { grid-template-columns: 1fr; }
+  .av-medio { grid-template-columns: 1fr; }
+}

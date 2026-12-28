@@ -202,7 +202,7 @@ export default function OrdenForm() {
         title="Petición de Orden de Servicio"
         lead="Solicita el cargo que necesitas cubrir. Con esta información se genera la orden de servicio oficial para iniciar la búsqueda."
         icon={IconClipboard}
-        photo={FOTOS.equipoBanner}
+        photo={FOTOS.busquedaPersonal}
       />
       <div className="sv-wrap sv-page">
         <FormWizard form={form} steps={steps} labels={LABELS} review={review} correoSolicitante={(x) => x.correo} volverHref="#solicitudes-personal" aside={<FormAside code="FT-OP-03" tips={['Perfil, funciones y horario del cargo', 'Salario y tipo de contratación', 'Al menos 4 competencias y 4 responsabilidades', 'Porcentajes de evaluación (deben sumar 100 %)']} photo={FOTOS.equipoOficina} note="Con esta orden, el equipo de selección inicia la búsqueda del candidato ideal." />} />

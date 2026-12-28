@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Dialog from '../../components/Dialog.jsx'
 import { useSession } from '../../lib/useSession.js'
 import { request } from '../cumpleanos/api.js'
+import CorreosSolicitudes from './CorreosSolicitudes.jsx'
 import './ti.css'
 
 /* Panel de TI: alertas y seguimiento de módulos (líneas móviles y correos inactivos).
@@ -360,7 +361,7 @@ function Correos({ datos, recargar, avisar }) {
 /* ---------- Página ---------- */
 export default function TiPage({ hash }) {
   const user = useSession()
-  const tab = hash === 'ti-correos' ? 'correos' : 'lineas'
+  const tab = hash === 'ti-correos' ? 'correos' : hash === 'ti-solicitudes' ? 'solicitudes' : 'lineas'
   const [resumen, setResumen] = useState(null)
   const [lineas, setLineas] = useState(null)
   const [correos, setCorreos] = useState(null)
@@ -431,11 +432,12 @@ export default function TiPage({ hash }) {
         <nav className="ti-tabs" aria-label="Módulos de TI">
           <a href="#ti" className={tab === 'lineas' ? 'is-on' : ''} aria-current={tab === 'lineas' ? 'page' : undefined}>{I.cel} Recargas y líneas {alertasLineas > 0 && <em>{alertasLineas}</em>}</a>
           <a href="#ti-correos" className={tab === 'correos' ? 'is-on' : ''} aria-current={tab === 'correos' ? 'page' : undefined}>{I.mail} Correos inactivos {r?.correos.inactivos > 0 && <em>{r.correos.inactivos}</em>}</a>
+          <a href="#ti-solicitudes" className={tab === 'solicitudes' ? 'is-on' : ''} aria-current={tab === 'solicitudes' ? 'page' : undefined}>{I.campana} Correos de solicitudes</a>
         </nav>
 
         {aviso && <p className={`ui-alert ${aviso.error ? '' : 'ui-alert--ok'}`} role="status">{aviso.texto}</p>}
 
-        {tab === 'lineas' ? (lineas ? <Lineas datos={lineas} recargar={cargar} avisar={avisar} /> : <p className="ti-loading">Cargando líneas…</p>) : (correos ? <Correos datos={correos} recargar={cargar} avisar={avisar} /> : <p className="ti-loading">Cargando correos…</p>)}
+        {tab === 'solicitudes' ? <CorreosSolicitudes /> : tab === 'lineas' ? (lineas ? <Lineas datos={lineas} recargar={cargar} avisar={avisar} /> : <p className="ti-loading">Cargando líneas…</p>) : (correos ? <Correos datos={correos} recargar={cargar} avisar={avisar} /> : <p className="ti-loading">Cargando correos…</p>)}
 
         <p className="ti-soon">Este panel crecerá: aquí se sumarán nuevas alertas y notificaciones automáticas de otros módulos.</p>
       </main>

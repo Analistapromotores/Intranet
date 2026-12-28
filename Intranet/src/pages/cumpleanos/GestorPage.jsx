@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { IconSearch } from '../../components/Icons.jsx'
 import { api } from './api.js'
+import { sesionCerrada } from '../../lib/useSession.js'
 import { MESES, diasPara, fechaCorta, ordenarPorProximo, textoFaltan } from './dates.js'
 import Avatar from './Avatar.jsx'
 import PersonDialog from './PersonDialog.jsx'
+import SincronizarDialog from './SincronizarDialog.jsx'
 import { ConfirmDialog, ImportDialog, PasswordDialog, WishesDialog } from './Dialogs.jsx'
 import { Globos, Serpentinas } from './Celebration.jsx'
-import { IconEdit, IconEye, IconEyeOff, IconHeart, IconKey, IconLock, IconLogout, IconPlus, IconTrash, IconUpload } from './icons.jsx'
+import { IconEdit, IconEye, IconEyeOff, IconHeart, IconKey, IconLock, IconLogout, IconPlus, IconSync, IconTrash, IconUpload } from './icons.jsx'
 import './cumpleanos.css'
 
 /* Panel del gestor de cumpleaños: inicio de sesión y administración completa. */
@@ -133,6 +135,7 @@ function Panel({ user, onLogout }) {
   async function salir() {
     await api.logout().catch(() => {})
     onLogout()
+    sesionCerrada()
   }
 
   const cerrar = () => setDialogo(null)
@@ -177,6 +180,7 @@ function Panel({ user, onLogout }) {
             {MESES.map((m, i) => <option key={m} value={i + 1}>{m[0].toUpperCase() + m.slice(1)}</option>)}
           </select>
           <div className="cb-toolbar__end">
+            <button type="button" className="cb-btn cb-btn--ghost" onClick={() => setDialogo({ tipo: 'sheet' })}><IconSync /> Traer del Sheet</button>
             <button type="button" className="cb-btn cb-btn--ghost" onClick={() => setDialogo({ tipo: 'importar' })}><IconUpload /> Importar CSV</button>
             <button type="button" className="cb-btn" onClick={() => setDialogo({ tipo: 'persona' })}><IconPlus /> Agregar persona</button>
           </div>
@@ -259,7 +263,8 @@ function Panel({ user, onLogout }) {
         />
       )}
       {dialogo?.tipo === 'deseos' && <WishesDialog person={dialogo.persona} onClose={cerrar} onChange={cargar} />}
-      {dialogo?.tipo === 'importar' &&<ImportDialog onClose={cerrar} onDone={cargar} />}
+      {dialogo?.tipo === 'importar' && <ImportDialog onClose={cerrar} onDone={cargar} />}
+      {dialogo?.tipo === 'sheet' && <SincronizarDialog onClose={cerrar} onDone={cargar} />}
       {dialogo?.tipo === 'clave' && <PasswordDialog onClose={cerrar} onDone={() => { setToast('Contraseña actualizada.'); cerrar() }} />}
 
       <div className={`cb-toast ${toast ? 'is-on' : ''}`} role="status" aria-live="polite">{toast}</div>

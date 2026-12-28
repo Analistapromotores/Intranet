@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useSession } from '../../lib/useSession.js'
 import AccesosRoles from './AccesosRoles.jsx'
 import AprobadoresPermisos from './AprobadoresPermisos.jsx'
+import FormatoDocumentos from './FormatoDocumentos.jsx'
 import './admin.css'
 import './accesos.css'
 
@@ -32,9 +33,10 @@ export default function AdminPage() {
     <div className="ad">
       <main className="ad-main">
         <h1 className="ad-title">Administración</h1>
-        <p className="ad-muted ad-lead">Crea usuarios, asigna su rol y restablece contraseñas (Gestor, TI y Administrador). Más abajo defines quién aprueba los permisos.</p>
+        <p className="ad-muted ad-lead">Crea usuarios, asigna su rol y restablece contraseñas (Comunicaciones, TI y Administrador). Más abajo defines quién aprueba los permisos y en qué formato llegan los documentos por correo.</p>
         <AccesosRoles yo={user} />
         <AprobadoresPermisos />
+        <FormatoDocumentos />
       </main>
     </div>
   )

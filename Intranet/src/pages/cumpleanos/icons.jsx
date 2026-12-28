@@ -28,3 +28,4 @@ export const IconKey = (p) => <svg {...base} {...p}><circle cx="8" cy="15" r="4"
 export const IconHeart = (p) => <svg {...base} {...p}><path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.4 3.8 4 7.2 4c2 0 3.4 1.1 4.8 2.9C13.4 5.1 14.8 4 16.8 4c3.4 0 5.6 3.4 4.4 6.7C19.5 15.4 12 20 12 20Z" /></svg>
 export const IconSend = (p) => <svg {...base} {...p}><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z" /></svg>
 export const IconMessage = (p) => <svg {...base} {...p}><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z" /></svg>
+export const IconSync = (p) => <svg {...base} {...p}><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4" /></svg>

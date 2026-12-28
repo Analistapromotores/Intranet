@@ -101,7 +101,7 @@ export default function AprobacionPage({ hash }) {
               </Section>
             )}
 
-            <Section number={decidido || cerrada ? '1' : '2'} title="Detalle del permiso" description={`Solicitud ${datos.numero} · registrada el ${fechaLarga(datos.creada)}`}>
+            <Section number={decidido || cerrada ? '1' : '2'} title="Detalle del permiso" description={`Solicitud ${datos.numero} · registrada el ${fechaLarga(datos.creada)}${datos.modificada ? ` · Actualizado el: ${fechaLarga(datos.modificada)}` : ''}`}>
               <dl className="ap-detalle">
                 {datos.detalle.map(({ k, v }) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
               </dl>

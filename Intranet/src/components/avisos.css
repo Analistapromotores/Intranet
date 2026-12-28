@@ -1,0 +1,27 @@
+/* Aviso emergente (modal de una sola vez). */
+.av-modal { width: min(780px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 28px; overflow: auto; background: linear-gradient(160deg, #073b82, #1769e8 75%); color: #fff; box-shadow: 0 34px 90px rgba(3, 20, 55, .55); }
+.av-modal[open] { animation: av-in .35s cubic-bezier(.2, .8, .2, 1); }
+.av-modal::backdrop { background: rgba(5, 24, 58, .62); backdrop-filter: blur(3px); }
+.av-modal__panel { position: relative; padding: 26px 28px 22px; }
+.av-modal__x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; transition: background .2s; }
+.av-modal__x:hover { background: rgba(255, 255, 255, .28); }
+.av-modal__previa { margin: 0 52px 12px 0; padding: 6px 12px; width: fit-content; border-radius: 10px; background: rgba(255, 255, 255, .18); font-size: 12.5px; font-weight: 700; }
+.av-modal__etiqueta { margin: 0 0 10px; width: fit-content; padding: 5px 14px; border-radius: 999px; background: #ffb020; color: #102a56; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+.av-modal h2 { margin: 0 44px 0 0; color: #fff; font-family: Poppins, system-ui, sans-serif; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; letter-spacing: -.5px; }
+.av-modal__sub { margin: 10px 0 0; max-width: 62ch; color: rgba(255, 255, 255, .9); font-size: 16px; line-height: 1.55; }
+.av-modal__medio { position: relative; margin-top: 18px; overflow: hidden; border-radius: 18px; background: #04122b; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
+.av-modal__medio video, .av-modal__medio img { display: block; width: 100%; max-height: 56dvh; object-fit: contain; background: #04122b; }
+.av-modal__play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 76px; height: 76px; border: 0; border-radius: 50%; background: #ff7a45; color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); cursor: pointer; transition: transform .2s; }
+.av-modal__play:hover { transform: scale(1.08); }
+.av-modal__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
+.av-modal__pie img { height: 38px; padding: 5px 10px; border-radius: 10px; background: #fff; }
+.av-modal__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.av-modal__btn, .av-modal__cerrar { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 800; text-decoration: none; cursor: pointer; transition: transform .2s, background .2s; }
+.av-modal__btn { border: 0; background: #ffb020; color: #102a56; }
+.av-modal__btn:hover { background: #ffc24d; transform: translateY(-1px); }
+.av-modal__cerrar { border: 1px solid rgba(255, 255, 255, .5); background: transparent; color: #fff; }
+.av-modal__cerrar:hover { background: rgba(255, 255, 255, .16); }
+.av-modal :focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+@keyframes av-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 560px) { .av-modal__panel { padding: 20px 16px 16px; } .av-modal__pie { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .av-modal[open] { animation: none; } }

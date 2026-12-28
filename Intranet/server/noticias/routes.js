@@ -102,12 +102,13 @@ const ordenar = (lista) =>
   [...lista].sort((a, b) => Number(b.destacado) - Number(a.destacado) || String(b.publicadoEn || b.creada).localeCompare(String(a.publicadoEn || a.creada)))
 
 /* ---------- Redes sociales ---------- */
-const RED_IDS = ['instagram', 'facebook', 'linkedin', 'youtube']
+const RED_IDS = ['instagram', 'facebook', 'linkedin', 'youtube', 'tiktok']
 const PERFILES = {
   instagram: 'https://www.instagram.com/gestion_gys/',
   facebook: 'https://www.facebook.com/GestionGYS/',
   linkedin: 'https://www.linkedin.com/in/gestion-y-servicios-apoyo-en-talento-humano-b7b829257',
   youtube: 'https://www.youtube.com/channel/UCEbbLOy-HFe6OmWVAIAhGMg',
+  tiktok: 'https://www.tiktok.com/@gestion_gys',
 }
 const REDES_BASE = RED_IDS.map((id) => ({ id, perfil: PERFILES[id] || '', publicacion: '' }))
 function sinRastreo(u) {
@@ -139,6 +140,7 @@ const HOSTS = {
   facebook: /(^|\.)(facebook\.com|fb\.watch|fb\.com)$/,
   linkedin: /(^|\.)linkedin\.com$/,
   youtube: /(^|\.)(youtube\.com|youtu\.be)$/,
+  tiktok: /(^|\.)tiktok\.com$/,
 }
 const hostOk = (id, u) => {
   try {
@@ -149,7 +151,7 @@ const hostOk = (id, u) => {
 }
 const redesCompletas = (guardadas) => REDES_BASE.map((b) => ({ ...b, ...(guardadas?.items || []).find((x) => x.id === b.id) }))
 
-export function noticiasRouter({ requireAuth, sesionOpcional }) {
+export function noticiasRouter({ requireAuth, requireGestion, sesionOpcional }) {
   const r = express.Router()
   const items = async () => (await readJson(POSTS, { items: [] })).items || []
 
@@ -175,7 +177,7 @@ export function noticiasRouter({ requireAuth, sesionOpcional }) {
   })
 
   /* ----- Gestión (gestores y administradores) ----- */
-  r.get('/admin/noticias', requireAuth, async (_req, res) => {
+  r.get('/admin/noticias', requireAuth, requireGestion, async (_req, res) => {
     res.json(ordenar(await items()).map(completaVista))
   })
 
@@ -200,7 +202,7 @@ export function noticiasRouter({ requireAuth, sesionOpcional }) {
     }
   }
 
-  r.post('/admin/noticias', requireAuth, async (req, res) => {
+  r.post('/admin/noticias', requireAuth, requireGestion, async (req, res) => {
     try {
       const { fields, value } = await leerCuerpo(req.body)
       if (fields) return res.status(400).json({ error: 'Revisa los campos marcados.', fields })
@@ -213,7 +215,7 @@ export function noticiasRouter({ requireAuth, sesionOpcional }) {
     }
   })
 
-  r.put('/admin/noticias/:id', requireAuth, async (req, res) => {
+  r.put('/admin/noticias/:id', requireAuth, requireGestion, async (req, res) => {
     try {
       const actual = (await items()).find((p) => p.id === req.params.id)
       if (!actual) return res.status(404).json({ error: 'La publicación ya no existe.' })
@@ -240,7 +242,7 @@ export function noticiasRouter({ requireAuth, sesionOpcional }) {
     }
   })
 
-  r.patch('/admin/noticias/:id', requireAuth, async (req, res) => {
+  r.patch('/admin/noticias/:id', requireAuth, requireGestion, async (req, res) => {
     let post
     await update(POSTS, { items: [] }, (d) => {
       post = d.items.find((x) => x.id === req.params.id)
@@ -256,7 +258,7 @@ export function noticiasRouter({ requireAuth, sesionOpcional }) {
     res.json(completaVista(post))
   })
 
-  r.delete('/admin/noticias/:id', requireAuth, async (req, res) => {
+  r.delete('/admin/noticias/:id', requireAuth, requireGestion, async (req, res) => {
     let quitada
     await update(POSTS, { items: [] }, (d) => {
       const i = d.items.findIndex((x) => x.id === req.params.id)
@@ -268,7 +270,7 @@ export function noticiasRouter({ requireAuth, sesionOpcional }) {
   })
 
   /* Redes: el gestor pega el enlace del perfil y el de la última publicación. */
-  r.put('/admin/redes', requireAuth, async (req, res) => {
+  r.put('/admin/redes', requireAuth, requireGestion, async (req, res) => {
     const recibidas = Array.isArray(req.body?.items) ? req.body.items : []
     const fields = {}
     const items = await Promise.all(REDES_BASE.map(async (b) => {

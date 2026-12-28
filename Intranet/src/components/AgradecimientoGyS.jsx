@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { CIERRE_INFRA } from '../data/campanas.js'
+import { AGRADECIMIENTO_GYS, temporadaActiva } from '../data/campanas.js'
 import { Bola, Estrella } from './Adornos3D.jsx'
 import gysLogo from '../assets/gys_logo.png'
-import castor from '../assets/infraestructura/castor-3d-navidad.webp'
 import './Temporada.css'
 
-/* «Así cerramos en Infraestructura»: se abre una sola vez, la primera vez que alguien entra, y solo mientras dure la
-   campaña (3 días desde la primera visita al sitio; el servidor decide si sigue activa). También se abre al tocar al castor. */
+/* «Agradecimiento Gestión y Servicios 2026»: se abre una sola vez por computador, la primera vez que alguien entra,
+   y solo mientras dure la temporada de fin de año. También se abre al tocar al castor. */
 
 const CONFETI = Array.from({ length: 34 }, (_, i) => ({
   x: Math.cos((i / 34) * Math.PI * 2) * (90 + ((i * 53) % 190)),
@@ -17,29 +16,23 @@ const CONFETI = Array.from({ length: 34 }, (_, i) => ({
 }))
 const COPOS = Array.from({ length: 16 }, (_, i) => ({ izq: (i * 61) % 100, tam: 4 + ((i * 5) % 6), dur: 7 + ((i * 3) % 7), ret: -((i * 2) % 9) }))
 
-export default function CierreInfraestructura() {
+export default function AgradecimientoGyS() {
   const [abierto, setAbierto] = useState(false)
   const [reproduciendo, setReproduciendo] = useState(false)
   const ref = useRef(null)
 
   useEffect(() => {
     const abrir = () => setAbierto(true)
-    window.addEventListener('gys:cierre-infra', abrir)
-    return () => window.removeEventListener('gys:cierre-infra', abrir)
+    window.addEventListener('gys:agradecimiento', abrir)
+    return () => window.removeEventListener('gys:agradecimiento', abrir)
   }, [])
 
   useEffect(() => {
-    try { if (localStorage.getItem(CIERRE_INFRA.clave)) return } catch { /* sin almacenamiento: se mostrará mientras dure la campaña */ }
-    let vivo = true
-    fetch('/api/campanas/cierre-infraestructura')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!vivo || !d?.activa) return
-        setAbierto(true)
-        try { localStorage.setItem(CIERRE_INFRA.clave, '1') } catch { /* nada que guardar */ }
-      })
-      .catch(() => {})
-    return () => { vivo = false }
+    if (!temporadaActiva()) return undefined
+    try { if (localStorage.getItem(AGRADECIMIENTO_GYS.clave)) return undefined } catch { /* sin almacenamiento: se mostrará en cada visita */ }
+    try { localStorage.setItem(AGRADECIMIENTO_GYS.clave, '1') } catch { /* nada que guardar */ }
+    const t = setTimeout(() => setAbierto(true), 0)
+    return () => clearTimeout(t)
   }, [])
 
   useEffect(() => {
@@ -73,11 +66,11 @@ export default function CierreInfraestructura() {
           <button type="button" className="tp-cierre__x" onClick={cerrar} aria-label="Cerrar">×</button>
 
           <p className="tp-cierre__cinta"><Estrella className="tp-cierre__est" /> Fin de año 2026 <Estrella className="tp-cierre__est" /></p>
-          <h2 id="tp-cierre-t">Así cerramos en <em>Infraestructura</em></h2>
-          <p className="tp-cierre__sub">Un año construyendo ciudad, vía por vía. ¡Gracias por ser parte!</p>
+          <h2 id="tp-cierre-t">Gracias por un <em>gran 2026</em></h2>
+          <p className="tp-cierre__sub">Un año de trabajo en equipo en Gestión y Servicios. ¡Gracias por ser parte!</p>
 
           <div className="tp-cierre__video">
-            <video src={CIERRE_INFRA.video} poster={CIERRE_INFRA.poster} controls playsInline preload="metadata" controlsList="nodownload" onPlay={() => setReproduciendo(true)} onPause={() => setReproduciendo(false)} />
+            <video src={AGRADECIMIENTO_GYS.video} poster={AGRADECIMIENTO_GYS.poster} controls playsInline preload="metadata" controlsList="nodownload" onPlay={() => setReproduciendo(true)} onPause={() => setReproduciendo(false)} />
             {!reproduciendo && (
               <button type="button" className="tp-cierre__play" onClick={reproducir} aria-label="Reproducir el video">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.8v12.4a.6.6 0 0 0 .92.5l9.6-6.2a.6.6 0 0 0 0-1L9.42 5.3a.6.6 0 0 0-.92.5Z" /></svg>
@@ -87,12 +80,9 @@ export default function CierreInfraestructura() {
 
           <div className="tp-cierre__pie">
             <img src={gysLogo} alt="Gestión y Servicios" />
-            <a className="tp-cierre__btn" href="#infraestructura" onClick={cerrar}>Conoce Infraestructura</a>
+            <a className="tp-cierre__btn" href="#gys-videos" onClick={cerrar}>Ver más videos</a>
           </div>
 
-          <div className="tp-cierre__castor" aria-hidden="true">
-            <img src={castor} alt="" width="186" height="265" />
-          </div>
         </div>
       </div>
     </dialog>

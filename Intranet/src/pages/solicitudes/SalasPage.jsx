@@ -94,7 +94,7 @@ export default function SalasPage() {
         title="Reserva de salas"
         lead="Consulta la disponibilidad y aparta la sala para tus reuniones. Las reservas se ven al instante para todo el equipo."
         icon={IconCalendarPlus}
-        photo={FOTOS.equipoOficina}
+        photo={FOTOS.reservaSalas}
       />
 
       <div className="sv-wrap sv-page">

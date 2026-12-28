@@ -1,0 +1,26 @@
+.cs { display: grid; gap: 16px; }
+.cs-intro h2 { margin: 0 0 4px; font-size: 20px; color: var(--navy, #0b2447); }
+.cs-intro p { margin: 0; color: #55657f; max-width: 70ch; }
+.cs-ruta { background: #fff; border: 1px solid #dfe5ef; border-radius: 16px; padding: 18px 20px; display: grid; gap: 12px; box-shadow: 0 1px 2px rgba(15, 35, 70, .04); }
+.cs-ruta h3 { margin: 0; font-size: 16px; color: #0b2447; }
+.cs-ruta header p { margin: 2px 0 0; color: #66758f; font-size: 13.5px; }
+.cs-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cs-lista li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #f6f8fc; border-radius: 10px; }
+.cs-switch { display: flex; align-items: center; gap: 12px; width: 100%; cursor: pointer; }
+.cs-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.cs-switch__pista { flex: none; width: 38px; height: 22px; border-radius: 999px; background: #c5cedd; position: relative; transition: background .15s; }
+.cs-switch__pista::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.cs-switch input:checked + .cs-switch__pista { background: #1f9d63; }
+.cs-switch input:checked + .cs-switch__pista::after { transform: translateX(16px); }
+.cs-switch input:focus-visible + .cs-switch__pista { outline: 3px solid #9ec0f5; outline-offset: 2px; }
+.cs-correo { font-weight: 600; color: #1b2a44; word-break: break-all; }
+.cs-lista small { color: #7a889f; margin-left: auto; white-space: nowrap; }
+.cs-extra { background: #eef5ff !important; }
+.cs-quitar { border: 0; background: none; color: #b3261e; font-weight: 600; cursor: pointer; padding: 2px 6px; }
+.cs-nuevo { display: flex; gap: 8px; }
+.cs-nuevo input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #cdd6e6; border-radius: 10px; font: inherit; }
+.cs-ruta footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cs-resumen { margin: 0; color: #45546d; font-size: 14px; flex: 1 1 320px; }
+.cs-resumen small { color: #8a6d00; }
+.cs-aviso { color: #b3261e; }
+.cs-nota { color: #66758f; font-size: 13px; margin: 0; }

@@ -43,6 +43,15 @@ export const TIPOS = {
     documento: true,
     anexos: true,
   },
+  /* Pedido de piezas y apoyo al área de comunicaciones (diseño gráfico). */
+  comunicaciones: {
+    prefijo: 'CO',
+    nombre: 'Solicitud de Comunicaciones',
+    categoria: 'Comunicaciones',
+    asunto: 'Solicitud de Comunicaciones',
+    documento: true,
+    anexos: true,
+  },
   incapacidad: {
     prefijo: 'IN',
     nombre: 'Incapacidad o licencia',
@@ -55,6 +64,28 @@ export const TIPOS = {
 
 import { validarAusentismo } from './salas.js'
 import { CASOS_INCAPACIDAD, validarAnexos } from './incapacidades.js'
+
+/* Empresas para las que se puede pedir una pieza (casillas del formato de comunicaciones). */
+export const EMPRESAS_COMUNICACIONES = [
+  ['gys', 'GESTIÓN Y SERVICIOS'],
+  ['promotores', 'PROMOTORES'],
+  ['corpores', 'CORPORES'],
+  ['ut-gestores', 'UT-GESTORES'],
+  ['ut-valle-crece', 'UT VALLE CRECE'],
+  ['ut-pasaportes', 'UT GESTIÓN PASAPORTES'],
+  ['infraestructura', 'INFRAESTRUCTURA'],
+  ['mediadores', 'MEDIADORES'],
+  ['corpoquindio', 'CORPOQUINDÍO'],
+  ['otro', 'OTRO'],
+]
+
+/* Nombres de las empresas marcadas, en el orden del formato. «Otro» lleva el texto que escribió quien solicita. */
+export function empresasMarcadas(d) {
+  const marcadas = Array.isArray(d?.empresas) ? d.empresas : []
+  return EMPRESAS_COMUNICACIONES
+    .filter(([k]) => marcadas.includes(k))
+    .map(([k, nombre]) => (k === 'otro' && String(d.empresaOtra || '').trim() ? `${nombre}: ${String(d.empresaOtra).trim()}` : nombre))
+}
 
 export const PERIODICIDADES = ['Mensual', 'Quincenal', 'Semanal', 'Anual', 'Única', 'Otro']
 
@@ -277,13 +308,37 @@ function validarIncapacidad(d) {
   check(e, 'identificacion', d.identificacion, r.req('Escribe tu número de cédula.'), r.doc)
   check(e, 'correo', d.correo, r.req('Lo usamos para que puedas consultar tu solicitud.'), r.email)
   check(e, 'telefono', d.telefono, r.tel)
+  check(e, 'eps', d.eps, r.req('Elige o escribe tu EPS.'), r.max(60))
   check(e, 'asunto', d.asunto, r.req('Escribe el asunto del correo.'), r.min(5), r.max(150))
   check(e, 'cuerpo', d.cuerpo, r.req('Escribe el mensaje del correo.'), r.min(10), r.max(5000))
   validarAnexos(d, e)
   return e
 }
 
+/* ---------- Solicitud de Comunicaciones ---------- */
+function validarComunicaciones(d) {
+  const e = {}
+  const empresas = Array.isArray(d.empresas) ? d.empresas : []
+  if (!empresas.length || empresas.some((x) => !EMPRESAS_COMUNICACIONES.some(([k]) => k === x))) e.empresas = 'Elige al menos una empresa.'
+  if (empresas.includes('otro')) check(e, 'empresaOtra', d.empresaOtra, r.req('Escribe cuál es la empresa o área.'), r.min(2), r.max(60))
+  check(e, 'fechaSolicitud', d.fechaSolicitud, r.req(), r.fecha)
+  check(e, 'descripcion', d.descripcion, r.req('Cuéntanos en qué consiste el trabajo.'), r.min(15), r.max(1500))
+  check(e, 'pautas', d.pautas, r.req('Escribe las pautas de marca o «ninguna».'), r.max(1500))
+  check(e, 'copy', d.copy, r.req('Escribe el mensaje que se va a comunicar.'), r.max(3000))
+  check(e, 'canales', d.canales, r.req('Indica los productos finales que necesitas.'), r.max(1500))
+  check(e, 'solicitanteNombre', d.solicitanteNombre, r.req(), r.min(5), r.max(90))
+  check(e, 'solicitanteDocumento', d.solicitanteDocumento, r.req('Lo usamos para que puedas consultar tu solicitud.'), r.doc)
+  check(e, 'correo', d.correo, r.req('Lo usamos para que puedas consultar tu solicitud.'), r.email)
+  check(e, 'areaSolicitante', d.areaSolicitante, r.req(), r.max(80))
+  check(e, 'nombreProyecto', d.nombreProyecto, r.req(), r.max(100))
+  check(e, 'fechaPublicacion', d.fechaPublicacion, r.req('Indica cuándo deben estar al aire las piezas.'), r.fecha)
+  if (!e.fechaPublicacion && !e.fechaSolicitud && d.fechaPublicacion < d.fechaSolicitud) e.fechaPublicacion = 'La publicación no puede ser anterior a la fecha de solicitud.'
+  validarAnexos(d, e)
+  return e
+}
+
 export const VALIDADORES = {
+  comunicaciones: validarComunicaciones,
   ausentismo: validarAusentismoSolicitud,
   incapacidad: validarIncapacidad,
   informe_ingreso: validarInforme,

@@ -9,11 +9,11 @@ export const TEMPORADA = {
 }
 export const temporadaActiva = (ahora = new Date()) => ahora >= new Date(TEMPORADA.desde) && ahora < new Date(TEMPORADA.hasta)
 
-/* Ventana de bienvenida «Así cerramos en Infraestructura»: la ve cada persona la primera vez que entra, y solo durante
-   los 3 días siguientes a la primera visita al sitio (el servidor lleva la cuenta: /api/campanas/cierre-infraestructura). */
-export const CIERRE_INFRA = {
-  clave: 'gys-cierre-infra-2026',
-  titulo: 'Así cerramos en Infraestructura',
-  video: `${import.meta.env.BASE_URL}media/infraestructura/fin-de-anio-2026.mp4`,
-  poster: `${import.meta.env.BASE_URL}media/infraestructura/fin-de-anio-2026.jpg`,
+/* Ventana de bienvenida «Agradecimiento Gestión y Servicios 2026»: la ve cada persona una sola vez por computador
+   (queda marcada en el navegador) y solo mientras dure la temporada. También se abre al tocar al castor. */
+export const AGRADECIMIENTO_GYS = {
+  clave: 'gys-agradecimiento-2026',
+  titulo: 'Agradecimiento Gestión y Servicios 2026',
+  video: `${import.meta.env.BASE_URL}media/gys/agradecimiento-2026.mp4`,
+  poster: `${import.meta.env.BASE_URL}media/gys/agradecimiento-2026.jpg`,
 }

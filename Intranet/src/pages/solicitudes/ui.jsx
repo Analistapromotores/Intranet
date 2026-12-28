@@ -159,6 +159,65 @@ export function SelectField({ form, path, options, placeholder = 'Selecciona una
   )
 }
 
+/* Lista con búsqueda: se escribe para filtrar, se elige con el ratón o el teclado y, si lo escrito no está en la lista,
+   se ofrece usarlo tal cual («otra»). El valor del formulario es el texto elegido o escrito. */
+export function ComboField({ form, path, options, placeholder = 'Busca o escribe', otraEtiqueta = 'Usar', ...rest }) {
+  const value = getPath(form.datos, path) ?? ''
+  const [abierta, setAbierta] = useState(false)
+  const [activa, setActiva] = useState(0)
+  const caja = useRef(null)
+  const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  const q = norm(value)
+  const coincidencias = options.filter((o) => !q || norm(o).includes(q))
+  const exacta = options.some((o) => norm(o) === q)
+  const opciones = [...coincidencias, ...(value.trim() && !exacta ? [{ otra: value.trim() }] : [])]
+  useEffect(() => {
+    if (!abierta) return undefined
+    const fuera = (e) => { if (!caja.current?.contains(e.target)) { setAbierta(false); form.tocar(path) } }
+    document.addEventListener('pointerdown', fuera)
+    return () => document.removeEventListener('pointerdown', fuera)
+  }, [abierta]) // eslint-disable-line react-hooks/exhaustive-deps
+  const elegir = (o) => { form.set(path, typeof o === 'string' ? o : o.otra); setAbierta(false); form.tocar(path) }
+  const teclas = (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setAbierta(true); setActiva((i) => Math.min(i + 1, opciones.length - 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActiva((i) => Math.max(i - 1, 0)) }
+    else if (e.key === 'Enter' && abierta && opciones[activa]) { e.preventDefault(); elegir(opciones[activa]) }
+    else if (e.key === 'Escape') setAbierta(false)
+  }
+  return (
+    <Field form={form} path={path} {...rest}>
+      {(a) => (
+        <div className="sv-combo" ref={caja}>
+          <input
+            {...a}
+            className="sv-input sv-combo__input"
+            role="combobox"
+            aria-expanded={abierta}
+            aria-controls={`${a.id}-lista`}
+            aria-autocomplete="list"
+            autoComplete="off"
+            placeholder={placeholder}
+            value={value}
+            maxLength={60}
+            onChange={(e) => { form.set(path, e.target.value); setAbierta(true); setActiva(0) }}
+            onFocus={() => setAbierta(true)}
+            onKeyDown={teclas}
+          />
+          {abierta && opciones.length > 0 && (
+            <ul className="sv-combo__lista" id={`${a.id}-lista`} role="listbox">
+              {opciones.map((o, i) => (
+                <li key={typeof o === 'string' ? o : 'otra'} role="option" aria-selected={i === activa} className={`${i === activa ? 'is-activa' : ''} ${typeof o === 'string' ? '' : 'is-otra'}`} onPointerDown={(e) => { e.preventDefault(); elegir(o) }} onMouseEnter={() => setActiva(i)}>
+                  {typeof o === 'string' ? o : <>{otraEtiqueta} «<b>{o.otra}</b>» <small>(otra)</small></>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </Field>
+  )
+}
+
 /* Pesos colombianos: se escribe solo con números, se muestra "$ 1.000.000" y se guarda como número. */
 export function MoneyField({ form, path, ...rest }) {
   const value = getPath(form.datos, path)
